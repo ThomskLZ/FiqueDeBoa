@@ -284,12 +284,32 @@ export interface UpdateState {
   installOnQuit?: boolean
 }
 
+/** Tema de fora (pasta em %APPDATA%\FiqueDeBoa\themes). O manifesto é o theme.json como veio. */
+export interface ExternalTheme {
+  folder: string
+  manifest: Record<string, unknown> | null
+  hasCss: boolean
+  hasJs: boolean
+  /** O theme.js exato já foi aceito pela pessoa. */
+  trusted: boolean
+  /** Muda quando algum arquivo muda (para recarregar). */
+  stamp: number
+  error?: string
+}
+export type ThemeImportResult = { ok: true; folder: string } | { ok: false; reason: 'canceled' | 'no-manifest' | 'invalid'; detail?: string }
+
 export interface FdbApi {
   /** Idioma do sistema, para o modo "automático". */
   systemLocale: string
   /** Janelas de aviso pedem o aviso que devem mostrar. */
   getNotice(): Promise<Notice | null>
   noticeResult(id: string, result: NoticeResult): void
+  listThemes(): Promise<ExternalTheme[]>
+  importTheme(): Promise<ThemeImportResult>
+  openThemesFolder(): void
+  trustTheme(folder: string): Promise<void>
+  onThemesChanged(cb: () => void): () => void
+  openInspector(): void
   /** O app pediu para o aviso sair (com animação). */
   onNoticeClose(cb: () => void): () => void
   getUpdate(): Promise<UpdateState>

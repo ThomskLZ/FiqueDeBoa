@@ -1,5 +1,6 @@
 // Theme Lab: dispara cada aviso, som e primitivo na hora, com dados de mentira se quiser.
 // É onde se desenha um tema sem esperar 20 minutos por uma pausa de verdade.
+import { ThemeFolderActions, ThemeGuide, TrustBox } from '../components/ThemeFolder'
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '../theme/ThemeProvider'
 import { THEMES } from '../theme/registry'
@@ -104,6 +105,8 @@ export function ThemeLabPage() {
   const mock = useStore((s) => s.mock)
   const setMock = useStore((s) => s.setMock)
   const themeId = useStore((s) => s.settings.themeId)
+  const ext = useStore((s) => s.extThemes)
+  const activeExt = ext.find((e) => e.def.id === themeId)
   const updateSettings = useStore((s) => s.updateSettings)
   const [preview, setPreview] = useState<Preview>({ kind: 'none' })
   const [demoToggle, setDemoToggle] = useState(true)
@@ -144,9 +147,11 @@ export function ThemeLabPage() {
         </Badge>
       </header>
 
-      <Panel title={t('lab.themes')} icon="tema">
+      <Panel title={t('lab.themes')} icon="tema" aside={<ThemeFolderActions />}>
         <div className="fdb-theme-grid">
-          {THEMES.map((th) => (
+          {[...THEMES, ...ext.map((e) => e.def)].map((th) => {
+            const x = ext.find((e) => e.def.id === th.id)
+            return (
             <button
               key={th.id}
               type="button"
@@ -163,9 +168,20 @@ export function ThemeLabPage() {
               </div>
               <b>{th.name}</b>
               <span>{localized(th.description, locale)}</span>
+              {x && (
+                <span className="fdb-theme-tags">
+                  <i>{t('ext.fromFolder')}</i>
+                  {x.def.author && <i>{x.def.author}</i>}
+                  {x.error && <i className="bad" title={x.error}>{t('ext.error')}</i>}
+                </span>
+              )}
             </button>
-          ))}
+            )
+          })}
         </div>
+        {activeExt?.needsTrust && <TrustBox folder={activeExt.folder} name={activeExt.def.name} />}
+        {activeExt?.error && <p className="fdb-ext-error">{activeExt.error}</p>}
+        <ThemeGuide />
       </Panel>
 
       <Panel

@@ -1,0 +1,37 @@
+{
+  "id": "meia-noite",
+  "name": "Meia-noite neon",
+  "author": "Seu nome",
+  "description": { "pt-BR": "Exemplo da pasta: escuro e neon. Só com CSS, menu embaixo; com o código, abas em cima.", "en": "Folder example: dark and neon. CSS only: menu at the bottom; with code: tabs on top." },
+  "swatch": ["#0d0b1a", "#1a1630", "#ff3ea5", "#36e0ff"],
+  "mode": "dark",
+  "extends": "simples",
+  "tokens": {
+    "bg": "#0d0b1a",
+    "surface": "#1a1630",
+    "surface-2": "#241e42",
+    "ink": "#f3eeff",
+    "ink-soft": "#a59cc8",
+    "line": "rgba(255,255,255,0.10)",
+    "accent": "#ff3ea5",
+    "accent-ink": "#0d0b1a",
+    "tone-warm": "#3a1630",
+    "tone-cool": "#12283f",
+    "tone-fresh": "#123326",
+    "tone-pop": "#3b1240",
+    "tone-calm": "#221d45",
+    "cat-produtivo": "#36e0ff",
+    "cat-neutro": "#7d7799",
+    "cat-distracao": "#ff3ea5",
+    "cat-jogo": "#b388ff",
+    "radius": "18px",
+    "font-display": "'Segoe UI Variable Display', system-ui",
+    "shadow": "0 0 0 1px rgba(255,62,165,0.25), 0 10px 30px -12px rgba(255,62,165,0.45)"
+  },
+  "sounds": {
+    "toast": { "synth": [{ "wave": "square", "freq": 880, "freqEnd": 1320, "dur": 0.12, "gain": 0.15 }] }
+  },
+  "copy": {
+    "pt-BR": { "dormir": ["Já é madrugada, neon. Bora desligar?", "Até as luzes da cidade tão indo dormir."] }
+  }
+}

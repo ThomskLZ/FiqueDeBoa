@@ -7,8 +7,13 @@ export const THEMES: ThemeDefinition[] = Object.values(modules)
   .map((m) => m.default)
   .sort((a, b) => a.name.localeCompare(b.name))
 
-export function findTheme(id: string): ThemeDefinition {
-  return THEMES.find((t) => t.id === id) ?? THEMES.find((t) => t.id === 'simples') ?? THEMES[0]
+export function findBuiltin(id: string): ThemeDefinition | undefined {
+  return THEMES.find((t) => t.id === id)
+}
+
+/** Procura nos embutidos e nos temas da pasta; se não achar, cai no Simples. */
+export function findTheme(id: string, external: ThemeDefinition[] = []): ThemeDefinition {
+  return THEMES.find((t) => t.id === id) ?? external.find((t) => t.id === id) ?? THEMES.find((t) => t.id === 'simples') ?? THEMES[0]
 }
 
 /** Valores-base: o tema só precisa declarar o que muda. */

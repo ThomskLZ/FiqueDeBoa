@@ -1,5 +1,7 @@
-import { createContext, useCallback, useContext, useLayoutEffect, useMemo, type ComponentType, type ReactNode } from 'react'
-import { BASE_TOKENS, findTheme } from './registry'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, type ComponentType, type ReactNode } from 'react'
+import { BASE_TOKENS, findBuiltin, findTheme } from './registry'
+import { loadExternal } from '../core/externalThemes'
+import { api, isElectron } from '../core/store'
 import { DEFAULT_PRIMITIVES } from '../primitives'
 import { DEFAULT_COPY } from '../core/copy'
 import { playSound } from '../core/sound'
@@ -25,18 +27,63 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const themeId = useStore((s) => s.previewThemeId ?? s.settings.themeId)
   const soundOn = useStore((s) => s.settings.soundOn)
   const volume = useStore((s) => s.settings.volume)
-  const theme = findTheme(themeId)
+  const ext = useStore((s) => s.extThemes)
+  const extDefs = useMemo(() => ext.map((e) => e.def), [ext])
+  const theme = findTheme(themeId, extDefs)
+  const active = ext.find((e) => e.def.id === theme.id)
   const locale = useLocale()
+
+  // Temas da pasta: carrega ao abrir e de novo quando algum arquivo muda.
+  useEffect(() => {
+    if (!isElectron) return
+    let alive = true
+    const load = (): void => {
+      void api
+        .listThemes()
+        .then((list) => loadExternal(list, findBuiltin, useTheme))
+        .then((loaded) => alive && useStore.setState({ extThemes: loaded }))
+    }
+    load()
+    const off = api.onThemesChanged(load)
+    return () => {
+      alive = false
+      off()
+    }
+  }, [])
+
+  // CSS do tema da pasta: só enquanto ele está ativo.
+  useLayoutEffect(() => {
+    if (!active) return
+    const nodes: HTMLElement[] = []
+    if (active.cssUrl) {
+      const link = document.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = active.cssUrl
+      nodes.push(link)
+    }
+    if (active.jsCss) {
+      const style = document.createElement('style')
+      style.textContent = active.jsCss
+      nodes.push(style)
+    }
+    for (const n of nodes) {
+      n.dataset.fdbExtTheme = active.folder
+      document.head.appendChild(n)
+    }
+    return () => nodes.forEach((n) => n.remove())
+  }, [active])
 
   // Tokens viram CSS variables (--fdb-*) e o tema marca <html data-theme="id"> para o CSS dele.
   useLayoutEffect(() => {
     const root = document.documentElement
     const tokens = { ...BASE_TOKENS, ...theme.tokens }
     for (const [k, v] of Object.entries(tokens)) root.style.setProperty(`--fdb-${k}`, v)
-    root.dataset.theme = theme.id
+    root.dataset.theme = theme.baseThemeId ?? theme.id
+    if (active) root.dataset.themeExt = active.folder
+    else delete root.dataset.themeExt
     root.dataset.mode = theme.mode ?? 'light'
     root.lang = locale
-  }, [theme, locale])
+  }, [theme, locale, active])
 
   const play = useCallback(
     (event: SoundEvent) => {

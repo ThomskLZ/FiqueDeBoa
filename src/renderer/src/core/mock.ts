@@ -109,6 +109,12 @@ export function createMockApi(): FdbApi {
     focusCbs.forEach((cb) => cb(f))
   }
   return {
+    listThemes: async () => [],
+    importTheme: async () => ({ ok: false as const, reason: 'canceled' as const }),
+    openThemesFolder: () => {},
+    trustTheme: async () => {},
+    onThemesChanged: () => () => {},
+    openInspector: () => {},
     knownApps: async () => MOCK_APPS.map((a) => ({ exe: a.exe, name: a.name, icon: a.icon, category: a.category })),
     getFocus: async () => focus,
     breakNow: () => {},

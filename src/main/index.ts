@@ -1,3 +1,4 @@
+import { importTheme, listThemes, openThemesFolder, startThemes, trustTheme } from './themes'
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, Tray, shell } from 'electron'
 import { checkForUpdate, downloadUpdate, getUpdate, installOnQuit, installUpdate, startUpdater, updateEvents } from './updater'
 import { join } from 'node:path'
@@ -189,6 +190,14 @@ function registerIpc(): void {
   ipcMain.handle('calendar:sync', () => calendar.sync())
   ipcMain.handle('calendar:connect-ical', (_e, url: string) => calendar.connectIcal(url))
   ipcMain.handle('update:get', () => getUpdate())
+  ipcMain.handle('themes:list', () => listThemes())
+  ipcMain.handle('themes:import', (e) => importTheme(BrowserWindow.fromWebContents(e.sender)))
+  ipcMain.on('themes:open-folder', () => openThemesFolder())
+  ipcMain.handle('themes:trust', (_e, folder: string) => {
+    trustTheme(folder)
+    broadcast('themes:changed', null)
+  })
+  ipcMain.on('inspector', (e) => e.sender.openDevTools({ mode: 'detach' }))
   ipcMain.handle('update:check', () => checkForUpdate())
   ipcMain.on('update:install', () => installUpdate())
   ipcMain.on('update:download', () => downloadUpdate())
@@ -207,6 +216,7 @@ app.whenReady().then(() => {
   const s = loadSettings()
   db.openDb()
   registerIpc()
+  startThemes(() => broadcast('themes:changed', null))
   applyLoginItem(s)
 
   settingsEvents.on('change', (next: Settings) => {

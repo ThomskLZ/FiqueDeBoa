@@ -255,6 +255,24 @@ export interface Primitives {
 
 export type SlotName = 'Today' | 'Apps' | 'Routine' | 'Breaks' | 'ThemeLab' | 'Settings'
 
+/** Slot "Layout": a janela inteira. O tema recebe as peças prontas e monta como quiser. */
+export interface LayoutNavItem {
+  id: string
+  label: string
+  icon: IconName
+  active: boolean
+  onClick: () => void
+}
+export interface LayoutProps {
+  nav: LayoutNavItem[]
+  settings: LayoutNavItem
+  page: ReactNode
+  banner: ReactNode
+  ui: Primitives
+  minimize: () => void
+  close: () => void
+}
+
 export type CopyKey = 'tempo-continuo' | 'limite-dia' | 'jogo-aviso' | 'jogo-chato' | 'regra-20' | 'micro-pausa' | 'pausa-longa' | 'dormir' | 'saudacao-manha' | 'saudacao-tarde' | 'saudacao-noite'
 
 export interface ThemeDefinition {
@@ -267,7 +285,7 @@ export interface ThemeDefinition {
   mode?: 'light' | 'dark'
   tokens?: Partial<Tokens>
   primitives?: Partial<Primitives>
-  slots?: Partial<Record<SlotName, ComponentType>>
+  slots?: Partial<Record<SlotName, ComponentType>> & { Layout?: ComponentType<LayoutProps> }
   icons?: Partial<Record<IconName, ComponentType<{ size: number }>>>
   iconStroke?: number
   sounds?: Partial<Record<SoundEvent, SoundSpec>>
@@ -275,4 +293,6 @@ export interface ThemeDefinition {
   mascot?: string
   /** Frases próprias do tema, por idioma. */
   copy?: Partial<Record<Locale, Partial<Record<CopyKey, string[]>>>>
+  /** Tema de fora que herda de um embutido: o CSS do embutido continua valendo. */
+  baseThemeId?: string
 }

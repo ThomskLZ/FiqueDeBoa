@@ -22,7 +22,7 @@ const PAGES: { id: Page; label: MessageKey; icon: IconName; Default: ComponentTy
 ]
 
 function Shell() {
-  const { ui, slot } = useTheme()
+  const { ui, slot, theme } = useTheme()
   const t = useT()
   const page = useStore((s) => s.page)
   const setPage = useStore((s) => s.setPage)
@@ -30,6 +30,23 @@ function Shell() {
   // Um tema pode substituir a página inteira (slot); senão usa a padrão.
   const PageComponent = slot(current.id) ?? current.Default
   const nav = PAGES.filter((p) => p.id !== 'Settings')
+  const Layout = theme.slots?.Layout
+
+  // Um tema pode trocar o layout inteiro: recebe as peças prontas.
+  if (Layout) {
+    const item = (p: (typeof PAGES)[number]) => ({ id: p.id, label: t(p.label), icon: p.icon, active: p.id === page, onClick: () => setPage(p.id) })
+    return (
+      <Layout
+        nav={nav.map(item)}
+        settings={item(PAGES.find((p) => p.id === 'Settings')!)}
+        page={<PageComponent />}
+        banner={<UpdateBanner />}
+        ui={ui}
+        minimize={api.window.minimize}
+        close={api.window.close}
+      />
+    )
+  }
 
   return (
     <div className="fdb-app">

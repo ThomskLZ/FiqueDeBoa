@@ -1,3 +1,4 @@
+import type { LoadedExternal } from './externalThemes'
 import { create } from 'zustand'
 import { DEFAULT_SETTINGS, type CalendarEvent, type CalendarStatus, type FdbApi, type FocusState, type LiveStatus, type Settings } from '../../../shared/types'
 import { createMockApi } from './mock'
@@ -20,6 +21,8 @@ interface AppState {
   mock: boolean
   /** Theme Lab: prévia de tema sem salvar. */
   previewThemeId: string | null
+  /** Temas da pasta, já carregados. */
+  extThemes: LoadedExternal[]
   setPage(p: Page): void
   setMock(v: boolean): void
   setPreviewTheme(id: string | null): void
@@ -35,6 +38,7 @@ export const useStore = create<AppState>((set) => ({
   page: 'Today',
   mock: !isElectron,
   previewThemeId: null,
+  extThemes: [],
   setPage: (page) => set({ page }),
   setMock: (mock) => set({ mock }),
   setPreviewTheme: (previewThemeId) => set({ previewThemeId }),
