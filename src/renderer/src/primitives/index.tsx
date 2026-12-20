@@ -2,6 +2,7 @@
 //   - mudar tokens            → tudo muda de cor/forma
 //   - estilizar [data-theme=x] .fdb-*  → muda o desenho sem trocar o componente
 //   - substituir o componente → controle total
+import { Scene } from './scenes'
 import { useEffect, useState, type ComponentType } from 'react'
 import {
   AppWindow,
@@ -58,7 +59,9 @@ import type {
   TitleBarProps,
   ToastFrameProps,
   ToggleProps,
-  TextFieldProps, HintProps } from '../theme/types'
+  TextFieldProps,
+  HintProps
+} from '../theme/types'
 import './base.css'
 
 type LucideLike = ComponentType<{ size?: number; strokeWidth?: number }>
@@ -149,12 +152,7 @@ export function Button({ variant = 'secondary', icon, size = 'md', onClick, titl
 export function Badge({ tone = 'default', tilt, onClick, children }: BadgeProps) {
   const Tag = onClick ? 'button' : 'span'
   return (
-    <Tag
-      type={onClick ? 'button' : undefined}
-      className={`fdb-badge tone-${tone}`}
-      style={{ ['--tilt' as string]: `${tilt ?? 0}deg` }}
-      onClick={onClick}
-    >
+    <Tag type={onClick ? 'button' : undefined} className={`fdb-badge tone-${tone}`} style={{ ['--tilt' as string]: `${tilt ?? 0}deg` }} onClick={onClick}>
       {children}
     </Tag>
   )
@@ -297,13 +295,11 @@ export function Background() {
   return <div className="fdb-background" />
 }
 
-export function ToastFrame({ icon = 'relogio', title, body, tone = 'accent', actions }: ToastFrameProps) {
+export function ToastFrame({ icon = 'relogio', scene, title, body, tone = 'accent', actions }: ToastFrameProps) {
   const U = useTheme().ui
   return (
     <div className={`fdb-toast tone-${tone}`}>
-      <div className="fdb-toast-icon">
-        <U.Icon name={icon} size={22} />
-      </div>
+      <div className={`fdb-toast-icon ${scene ? 'has-scene' : ''}`}>{scene ? <U.Scene name={scene} size="sm" /> : <U.Icon name={icon} size={22} />}</div>
       <div className="fdb-toast-text">
         <div className="fdb-toast-title">{title}</div>
         {body && <div className="fdb-toast-body">{body}</div>}
@@ -324,7 +320,7 @@ export function ToastFrame({ icon = 'relogio', title, body, tone = 'accent', act
 function useCountdown(sec?: number): number | null {
   const [left, setLeft] = useState(sec ?? null)
   useEffect(() => {
-    if (sec == null) return
+    if (sec == null) return setLeft(null)
     setLeft(sec)
     const t = setInterval(() => setLeft((v) => (v != null && v > 0 ? v - 1 : 0)), 1000)
     return () => clearInterval(t)
@@ -332,16 +328,20 @@ function useCountdown(sec?: number): number | null {
   return left
 }
 
-export function OverlayFrame({ icon = 'pausa', kicker, title, body, countdownSec, actions, onDismiss }: OverlayFrameProps) {
+export function OverlayFrame({ icon = 'pausa', scene, kicker, title, body, countdownSec, actions, onDismiss }: OverlayFrameProps) {
   const U = useTheme().ui
   const t = useT()
   const left = useCountdown(countdownSec)
   return (
     <div className="fdb-overlay">
       <div className="fdb-overlay-card">
-        <div className="fdb-overlay-icon">
-          <U.Icon name={icon} size={40} />
-        </div>
+        {scene ? (
+          <U.Scene name={scene} />
+        ) : (
+          <div className="fdb-overlay-icon">
+            <U.Icon name={icon} size={40} />
+          </div>
+        )}
         {kicker && <div className="fdb-overlay-kicker">{kicker}</div>}
         <div className="fdb-overlay-title">{title}</div>
         {body && <div className="fdb-overlay-body">{body}</div>}
@@ -420,7 +420,10 @@ export function Slider({ value, min, max, step = 1, onChange, label, format }: S
 export function Hint({ children }: HintProps) {
   return (
     <span className="fdb-hint" tabIndex={0} role="button" aria-label="?">
-      ?<span className="fdb-hint-pop" role="tooltip">{children}</span>
+      ?
+      <span className="fdb-hint-pop" role="tooltip">
+        {children}
+      </span>
     </span>
   )
 }
@@ -450,6 +453,7 @@ export function TextField({ value, onChange, label, type = 'text', placeholder }
 }
 
 export const DEFAULT_PRIMITIVES: Primitives = {
+  Scene,
   TextField,
   Hint,
   Panel,

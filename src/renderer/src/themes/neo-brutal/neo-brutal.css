@@ -214,3 +214,7 @@ html[data-window='overlay'] .nb-poster-count span { font-size: 7vmin; }
 html[data-window='overlay'] .nb-poster-flower { width: 24vmin; height: 24vmin; right: 4vw; bottom: 10vh; }
 html[data-window='overlay'] .nb-poster-smiley { width: 13vmin; height: 13vmin; right: 34vw; bottom: 6vh; }
 html[data-window='overlay'] .nb-poster .fdb-btn.size-lg { font-size: 20px; padding: 16px 30px; }
+
+/* Cena dos avisos como adesivo torto */
+.nb-scene-sticker { display: inline-block; padding: 10px 14px 4px; margin-bottom: 18px; background: var(--fdb-surface); border: 3px solid #000; box-shadow: 6px 6px 0 #000; transform: rotate(-3deg); }
+.nb-scene-sticker .fdb-scene { --sc-ink: #000; margin: 0; }

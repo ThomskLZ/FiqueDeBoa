@@ -1,0 +1,150 @@
+/* Cenas dos avisos. Cores vêm do tema; um tema pode sobrescrever qualquer --sc-* ou classe .sc-*. */
+.fdb-scene {
+  --sc-ink: var(--fdb-ink);
+  --sc-a: var(--fdb-cat-produtivo);
+  --sc-b: var(--fdb-tone-cool);
+  --sc-warm: var(--fdb-cat-distracao);
+  --sc-good: var(--fdb-cat-produtivo);
+  --sc-bad: var(--fdb-bad, #e5484d);
+  --sc-game: var(--fdb-cat-jogo);
+  --sc-white: var(--fdb-surface);
+  --sc-skin: var(--fdb-surface-2);
+  display: block;
+  overflow: visible;
+}
+.fdb-scene.size-lg { width: 220px; height: 176px; margin: 0 auto 8px; }
+.fdb-scene.size-md { width: 140px; height: 112px; }
+.fdb-scene.size-sm { width: 52px; height: 42px; }
+.fdb-scene * { transform-box: fill-box; }
+
+.sc-fill-ink { fill: var(--sc-ink); }
+.sc-fill-a { fill: var(--sc-a); }
+.sc-fill-b { fill: var(--sc-b); }
+.sc-fill-warm { fill: var(--sc-warm); }
+.sc-fill-good { fill: var(--sc-good); }
+.sc-fill-bad { fill: var(--sc-bad); }
+.sc-fill-game { fill: var(--sc-game); }
+.sc-fill-skin { fill: var(--sc-skin); }
+.sc-fill-soft { fill: color-mix(in srgb, var(--sc-ink) 18%, transparent); }
+.sc-white { fill: var(--sc-white); }
+.sc-soft { opacity: 0.5; }
+.sc-stroke { stroke: var(--sc-ink); stroke-width: 4; stroke-linejoin: round; }
+.sc-stroke-a { stroke: var(--sc-a); stroke-width: 4; stroke-linecap: round; fill: none; }
+.sc-stroke-ink { stroke: var(--sc-ink); stroke-width: 3; stroke-linecap: round; }
+.sc-limb { stroke: var(--sc-ink); stroke-width: 7; stroke-linecap: round; fill: none; }
+.sc-light { stroke: var(--sc-white); }
+.sc-dash { stroke: var(--sc-ink); stroke-width: 2.5; stroke-dasharray: 5 6; opacity: 0.55; animation: sc-dash 1.2s linear infinite; }
+.sc-label { font: 700 12px var(--fdb-font-body, system-ui); fill: var(--sc-ink); opacity: 0.7; }
+.sc-shine { stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: 0.55; }
+
+@keyframes sc-dash { to { stroke-dashoffset: -22; } }
+
+/* ---------------- olhos (20-20-20): olha longe e pisca */
+.sc-iris { animation: sc-look 5s ease-in-out infinite; }
+@keyframes sc-look { 0%, 12% { transform: translateX(0); } 28%, 78% { transform: translateX(20px); } 92%, 100% { transform: translateX(0); } }
+.sc-lid { transform-origin: 50% 0%; transform: scaleY(0); animation: sc-blink 5s ease-in-out infinite; }
+@keyframes sc-blink { 0%, 44%, 52%, 86%, 94%, 100% { transform: scaleY(0); } 48%, 90% { transform: scaleY(1.9); } }
+.sc-far { animation: sc-far 5s ease-in-out infinite; transform-origin: center; }
+@keyframes sc-far { 0%, 20% { opacity: 0.5; transform: scale(0.92); } 30%, 80% { opacity: 1; transform: scale(1); } }
+
+/* ---------------- alongar: braços sobem, faíscas */
+.sc-arm-l, .sc-arm-r { transform-origin: 0% 0%; animation: sc-arm-l 3.2s cubic-bezier(.5, 0, .2, 1) infinite; }
+.sc-arm-l { transform-origin: 100% 0%; }
+.sc-arm-r { animation-name: sc-arm-r; }
+@keyframes sc-arm-l { 0%, 15%, 95%, 100% { transform: rotate(0); } 40%, 70% { transform: rotate(118deg); } }
+@keyframes sc-arm-r { 0%, 15%, 95%, 100% { transform: rotate(0); } 40%, 70% { transform: rotate(-118deg); } }
+.sc-figure { animation: sc-rise 3.2s cubic-bezier(.5, 0, .2, 1) infinite; }
+@keyframes sc-rise { 0%, 15%, 95%, 100% { transform: translateY(0) scaleY(1); } 40%, 70% { transform: translateY(-6px) scaleY(1.03); } }
+.sc-sparks { opacity: 0; animation: sc-sparks 3.2s ease-out infinite; transform-origin: center; }
+@keyframes sc-sparks { 0%, 38% { opacity: 0; transform: scale(0.6); } 48% { opacity: 1; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.15); } }
+
+/* ---------------- água: gota cai, copo enche, bolhas */
+.sc-drop { animation: sc-drop 4s cubic-bezier(.55, 0, 1, .45) infinite; }
+@keyframes sc-drop { 0% { transform: translateY(-10px); opacity: 0; } 8% { opacity: 1; } 30% { transform: translateY(96px); opacity: 1; } 32%, 100% { transform: translateY(96px); opacity: 0; } }
+.sc-water { animation: sc-fill 4s ease-in-out infinite; }
+@keyframes sc-fill { 0%, 28% { transform: translateY(40px); } 70%, 90% { transform: translateY(-16px); } 100% { transform: translateY(40px); } }
+.sc-wave { animation: sc-wave 1.6s linear infinite; }
+@keyframes sc-wave { from { transform: translate(0, 100px); } to { transform: translate(-60px, 100px); } }
+.sc-bubble { fill: #fff; opacity: 0; animation: sc-bubble 2.4s ease-in infinite; }
+.sc-bubble.b2 { animation-delay: 0.8s; }
+.sc-bubble.b3 { animation-delay: 1.6s; }
+@keyframes sc-bubble { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 0.8; } 100% { transform: translateY(-70px); opacity: 0; } }
+
+/* ---------------- ampulheta: areia desce e vira */
+.sc-hourglass { transform-origin: center; animation: sc-flip 6s cubic-bezier(.7, 0, .3, 1) infinite; }
+@keyframes sc-flip { 0%, 85% { transform: rotate(0); } 100% { transform: rotate(180deg); } }
+.sc-sand-top { transform-origin: 50% 100%; animation: sc-drain 6s linear infinite; }
+@keyframes sc-drain { 0% { transform: scale(1); } 80%, 100% { transform: scale(0.05); } }
+.sc-sand-bottom { transform-origin: 50% 100%; animation: sc-pile 6s linear infinite; }
+@keyframes sc-pile { 0% { transform: scaleY(0.05); } 80%, 100% { transform: scaleY(1); } }
+.sc-stream { stroke: var(--sc-warm); stroke-width: 3; stroke-dasharray: 4 5; animation: sc-dash 0.5s linear infinite, sc-stream 6s linear infinite; }
+@keyframes sc-stream { 0%, 78% { opacity: 1; } 82%, 100% { opacity: 0; } }
+
+/* ---------------- lua: estrelas piscam, zzz sobem */
+.sc-moon { animation: sc-bob 4s ease-in-out infinite; }
+@keyframes sc-bob { 50% { transform: translateY(-5px) rotate(-4deg); } }
+.sc-star { transform-origin: center; animation: sc-twinkle 3s ease-in-out infinite; }
+@keyframes sc-twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.1); } }
+.sc-z { font: 800 22px var(--fdb-font-display, system-ui); fill: var(--sc-ink); opacity: 0; animation: sc-z 3s ease-out infinite; }
+.sc-z.z2 { animation-delay: 1s; font-size: 18px; }
+.sc-z.z3 { animation-delay: 2s; font-size: 26px; }
+@keyframes sc-z { 0% { opacity: 0; transform: translate(0, 10px); } 20% { opacity: 0.9; } 100% { opacity: 0; transform: translate(14px, -40px); } }
+
+/* ---------------- limite do dia: monitor desliga, sol nasce, passarinho */
+.sc-screen { transform-origin: center; animation: sc-off 6s ease-in infinite; }
+@keyframes sc-off { 0%, 20% { transform: scale(1); fill: var(--sc-b); } 32% { transform: scale(1, 0.04); fill: #fff; } 40% { transform: scale(0.02, 0.04); fill: #fff; } 46%, 100% { transform: scale(0); } }
+.sc-monitor { animation: sc-monitor 6s ease-in-out infinite; }
+@keyframes sc-monitor { 0%, 50% { transform: translateX(0); opacity: 1; } 70%, 90% { transform: translateX(-30px); opacity: 0.35; } 100% { transform: translateX(0); opacity: 1; } }
+.sc-sun { transform-origin: center; animation: sc-sunrise 6s ease-out infinite; }
+@keyframes sc-sunrise { 0%, 40% { transform: translateY(46px) scale(0.8); } 70%, 95% { transform: translateY(0) scale(1.05); } 100% { transform: translateY(46px) scale(0.8); } }
+.sc-bird { fill: none; animation: sc-bird 6s linear infinite; opacity: 0; }
+@keyframes sc-bird { 0%, 55% { opacity: 0; transform: translate(-90px, 20px); } 62% { opacity: 1; } 95% { opacity: 1; transform: translate(40px, -6px); } 100% { opacity: 0; transform: translate(40px, -6px); } }
+
+/* ---------------- game over: corações acabam, botões piscam */
+.sc-heart { animation: sc-heart 4s steps(1) infinite; }
+.sc-heart.h2 { animation-name: sc-heart-2; }
+.sc-heart.h1 { animation-name: sc-heart-1; }
+.sc-heart.h0 { animation-name: sc-heart-0; }
+@keyframes sc-heart-2 { 0%, 20% { opacity: 1; } 25%, 100% { opacity: 0.15; } }
+@keyframes sc-heart-1 { 0%, 40% { opacity: 1; } 45%, 100% { opacity: 0.15; } }
+@keyframes sc-heart-0 { 0%, 60% { opacity: 1; } 65%, 100% { opacity: 0.15; } }
+.sc-pad { transform-origin: center; animation: sc-shake 4s ease-in-out infinite; }
+@keyframes sc-shake { 0%, 60%, 100% { transform: rotate(0); } 64% { transform: rotate(-6deg); } 68% { transform: rotate(5deg); } 72% { transform: rotate(-3deg); } 76% { transform: rotate(0); } }
+.sc-btn { fill: var(--sc-white); }
+.sc-btn.bA { animation: sc-press 0.6s steps(1) infinite; }
+.sc-btn.bB { animation: sc-press 0.6s steps(1) 0.3s infinite; }
+@keyframes sc-press { 50% { fill: var(--sc-warm); } }
+.sc-gameover { font: 900 18px var(--fdb-font-display, system-ui); letter-spacing: 0.12em; fill: var(--sc-bad); animation: sc-blinktext 4s steps(1) infinite; }
+@keyframes sc-blinktext { 0%, 64% { opacity: 0; } 66%, 74%, 82%, 100% { opacity: 1; } 70%, 78% { opacity: 0; } }
+
+/* ---------------- checklist: itens marcados um a um */
+.sc-check { stroke: var(--sc-good); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-dasharray: 20; stroke-dashoffset: 20; animation: sc-tick 4s ease-out infinite; }
+.sc-check.c1 { animation-delay: 0.5s; }
+.sc-check.c2 { animation-delay: 1s; }
+@keyframes sc-tick { 0%, 10% { stroke-dashoffset: 20; } 22%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 20; } }
+
+/* ---------------- agenda: sininho balança */
+.sc-bell { transform-origin: 50% 0%; animation: sc-ding 2s ease-in-out infinite; }
+@keyframes sc-ding { 0%, 50%, 100% { transform: rotate(0); } 10% { transform: rotate(16deg); } 20% { transform: rotate(-14deg); } 30% { transform: rotate(10deg); } 40% { transform: rotate(-6deg); } }
+.sc-ring { opacity: 0; animation: sc-ringfade 2s ease-out infinite; }
+@keyframes sc-ringfade { 0% { opacity: 0; } 10%, 30% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.sc-day { font: 800 34px var(--fdb-font-display, system-ui); fill: var(--sc-ink); }
+
+/* ---------------- foco: alvo pulsa, flecha acerta */
+.sc-pulse { transform-origin: center; animation: sc-pulse 2.4s ease-in-out infinite; }
+.sc-pulse.p2 { animation-delay: 0.15s; }
+.sc-pulse.p3 { animation-delay: 0.3s; }
+@keyframes sc-pulse { 0%, 100% { transform: scale(1); } 45% { transform: scale(1); } 55% { transform: scale(1.06); } 70% { transform: scale(0.98); } }
+.sc-arrow { animation: sc-arrow 2.4s cubic-bezier(.6, 0, .9, .4) infinite; }
+@keyframes sc-arrow { 0% { transform: translate(70px, -54px); opacity: 0; } 15% { opacity: 1; } 45%, 90% { transform: translate(0, 0); opacity: 1; } 100% { opacity: 0; } }
+
+/* Toast: versão pequena, só o movimento principal */
+.fdb-scene.size-sm .sc-label, .fdb-scene.size-sm .sc-dash, .fdb-scene.size-sm .sc-z, .fdb-scene.size-sm .sc-gameover { display: none; }
+
+/* Pixel art: movimento em degraus, sem suavizar */
+[data-theme='pixel'] .fdb-scene { shape-rendering: crispEdges; }
+[data-theme='pixel'] .fdb-scene * { animation-timing-function: steps(4, end) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fdb-scene * { animation: none !important; }
+}

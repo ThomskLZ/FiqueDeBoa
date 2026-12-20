@@ -1,7 +1,7 @@
 // Monta o conteúdo de cada tipo de aviso (texto do tema/idioma + ícone + gesto do mascote).
 // Usado pelas janelas reais de aviso e pelas prévias do Theme Lab.
 import type { NoticeKind } from '../../../shared/types'
-import type { CopyKey, IconName } from '../theme/types'
+import type { CopyKey, IconName, SceneName } from '../theme/types'
 import type { MessageKey } from '../i18n'
 import { pickCopy } from './copy'
 import type { MascotState } from '../mascot/types'
@@ -12,6 +12,8 @@ export interface NoticeContent {
   /** Nível sugerido (o real vem do aviso; isto serve para as prévias). */
   level: 'toast' | 'overlay'
   icon: IconName
+  /** Cena animada do tipo de aviso. */
+  scene?: SceneName
   kicker?: string
   title: string
   body?: string
@@ -29,7 +31,27 @@ export interface NoticeContent {
 type T = (key: MessageKey, vars?: Record<string, string | number>) => string
 type Copy = (key: CopyKey) => string[]
 
+const SCENE: Record<PreviewKind, SceneName> = {
+  eyes: 'eyes',
+  micro: 'stretch',
+  long: 'water',
+  continuous: 'hourglass',
+  sleep: 'moon',
+  bedtime: 'moon',
+  daylimit: 'outside',
+  game: 'gameover',
+  routine: 'checklist',
+  calendar: 'bell',
+  focus: 'target',
+  quota: 'hourglass'
+}
+
 export function noticeContent(kind: PreviewKind, durationSec: number, vars: Record<string, string>, t: T, copy: Copy): NoticeContent {
+  const c = build(kind, durationSec, vars, t, copy)
+  return { ...c, scene: c.scene ?? SCENE[kind] }
+}
+
+function build(kind: PreviewKind, durationSec: number, vars: Record<string, string>, t: T, copy: Copy): NoticeContent {
   switch (kind) {
     case 'eyes':
       return {

@@ -204,6 +204,7 @@ export function ThemeLabPage() {
             <div className="fdb-lab-toast" key={preview.content.title}>
               <ToastFrame
                 icon={preview.content.icon}
+                scene={preview.content.scene}
                 title={preview.content.title}
                 body={preview.content.body}
                 actions={[
@@ -216,6 +217,7 @@ export function ThemeLabPage() {
           {preview.kind === 'notice' && preview.content.level === 'overlay' && (
             <OverlayFrame
               icon={preview.content.icon}
+              scene={preview.content.scene}
               kicker={preview.content.kicker}
               title={preview.content.title}
               body={preview.content.body}

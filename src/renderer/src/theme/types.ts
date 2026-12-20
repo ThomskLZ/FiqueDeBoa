@@ -166,8 +166,17 @@ export interface TitleBarProps {
   onMinimize?: () => void
   onClose?: () => void
 }
+/** Cenas animadas dos avisos (uma por tipo). */
+export type SceneName = 'eyes' | 'stretch' | 'water' | 'hourglass' | 'moon' | 'outside' | 'gameover' | 'checklist' | 'bell' | 'target'
+export interface SceneProps {
+  name: SceneName
+  size?: 'sm' | 'md' | 'lg'
+}
+
 export interface ToastFrameProps {
   icon?: IconName
+  /** Cena animada no lugar do ícone (o tema decide como mostrar). */
+  scene?: SceneName
   title: string
   body?: string
   tone?: Tone
@@ -175,6 +184,7 @@ export interface ToastFrameProps {
 }
 export interface OverlayFrameProps {
   icon?: IconName
+  scene?: SceneName
   kicker?: string
   title: string
   body?: string
@@ -234,6 +244,7 @@ export interface Primitives {
   Background: ComponentType<object>
   ToastFrame: ComponentType<ToastFrameProps>
   OverlayFrame: ComponentType<OverlayFrameProps>
+  Scene: ComponentType<SceneProps>
   SpeechBubble: ComponentType<SpeechBubbleProps>
   Toggle: ComponentType<ToggleProps>
   Slider: ComponentType<SliderProps>

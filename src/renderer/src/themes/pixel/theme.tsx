@@ -17,10 +17,7 @@ const CLOUD = '...xxxx.....|.xxxxxxxx...|xxxxxxxxxxx.|.xxxxxxxxxxx'
 
 function Background() {
   // Estrelas em posições fixas (sem sortear a cada render).
-  const stars = useMemo(
-    () => Array.from({ length: 26 }, (_, i) => ({ x: (i * 37) % 100, y: (i * 53) % 70, d: (i % 5) * 0.4, s: i % 3 === 0 ? 12 : 6 })),
-    []
-  )
+  const stars = useMemo(() => Array.from({ length: 26 }, (_, i) => ({ x: (i * 37) % 100, y: (i * 53) % 70, d: (i % 5) * 0.4, s: i % 3 === 0 ? 12 : 6 })), [])
   return (
     <div className="px-bg" aria-hidden="true">
       {stars.map((s, i) => (
@@ -81,7 +78,7 @@ function Ring({ value, size = 120, children }: RingProps) {
   )
 }
 
-function ToastFrame({ icon = 'relogio', title, body, actions }: ToastFrameProps) {
+function ToastFrame({ icon = 'relogio', scene, title, body, actions }: ToastFrameProps) {
   const { ui } = useTheme()
   return (
     <div className="px-window px-toast">
@@ -90,9 +87,7 @@ function ToastFrame({ icon = 'relogio', title, body, actions }: ToastFrameProps)
         <span className="px-window-dots">▪ ▪</span>
       </div>
       <div className="px-toast-main">
-        <div className="px-toast-icon">
-          <ui.Icon name={icon} size={27} />
-        </div>
+        <div className="px-toast-icon">{scene ? <ui.Scene name={scene} size="sm" /> : <ui.Icon name={icon} size={27} />}</div>
         <div className="px-toast-text">
           <div className="px-toast-title">{title}</div>
           {body && <div className="px-toast-body">{body}</div>}
@@ -112,13 +107,13 @@ function ToastFrame({ icon = 'relogio', title, body, actions }: ToastFrameProps)
 }
 
 /** Tela cheia: caixa de diálogo de RPG, com texto que "digita" e corações de vida. */
-function OverlayFrame({ icon = 'pausa', kicker, title, body, countdownSec, actions, onDismiss }: OverlayFrameProps) {
+function OverlayFrame({ icon = 'pausa', scene, kicker, title, body, countdownSec, actions, onDismiss }: OverlayFrameProps) {
   const { ui } = useTheme()
   const t = useT()
   const [left, setLeft] = useState(countdownSec ?? null)
   const [typed, setTyped] = useState(0)
   useEffect(() => {
-    if (countdownSec == null) return
+    if (countdownSec == null) return setLeft(null)
     setLeft(countdownSec)
     const id = setInterval(() => setLeft((v) => (v != null && v > 0 ? v - 1 : 0)), 1000)
     return () => clearInterval(id)
@@ -138,9 +133,7 @@ function OverlayFrame({ icon = 'pausa', kicker, title, body, countdownSec, actio
           <span>{t('notice.optional')}</span>
         </div>
         <div className="px-overlay-main">
-          <div className="px-overlay-icon">
-            <ui.Icon name={icon} size={72} />
-          </div>
+          <div className="px-overlay-icon">{scene ? <ui.Scene name={scene} size="md" /> : <ui.Icon name={icon} size={72} />}</div>
           <div className="px-overlay-title">{title}</div>
           {body && (
             <p className="px-overlay-body">
@@ -232,7 +225,11 @@ const theme: ThemeDefinition = {
   },
   copy: {
     'pt-BR': {
-      'tempo-continuo': ['{tempo} de grind seguido. Hora de salvar o jogo e levantar.', 'Missão secundária: sair da cadeira. ({tempo} sem pausa)', 'Sua barra de energia tá piscando. {tempo} direto.'],
+      'tempo-continuo': [
+        '{tempo} de grind seguido. Hora de salvar o jogo e levantar.',
+        'Missão secundária: sair da cadeira. ({tempo} sem pausa)',
+        'Sua barra de energia tá piscando. {tempo} direto.'
+      ],
       'regra-20': ['Missão rápida: olhe algo a 6 metros por 20 s.', 'Tira o olho da tela. Recarregando visão...', 'Olhe pro horizonte. +1 de visão.'],
       'micro-pausa': ['Alonga os braços. +5 de vigor.', 'Ombros pra baixo, coluna reta. Postura +1.', 'Gira o pescoço devagar. Buff de alívio.'],
       'pausa-longa': ['PAUSA. Salve o progresso.', 'Hora de sair da dungeon.', 'Checkpoint! Levanta.'],
@@ -242,7 +239,11 @@ const theme: ThemeDefinition = {
       'saudacao-noite': ['Boa noite, jogador.']
     },
     en: {
-      'tempo-continuo': ['{tempo} of nonstop grind. Save the game and stand up.', 'Side quest: leave the chair. ({tempo} without a break)', 'Your energy bar is blinking. {tempo} straight.'],
+      'tempo-continuo': [
+        '{tempo} of nonstop grind. Save the game and stand up.',
+        'Side quest: leave the chair. ({tempo} without a break)',
+        'Your energy bar is blinking. {tempo} straight.'
+      ],
       'regra-20': ['Quick quest: look at something 20 ft away for 20 s.', 'Eyes off the screen. Recharging vision...', 'Look at the horizon. +1 vision.'],
       'micro-pausa': ['Stretch your arms. +5 stamina.', 'Shoulders down, back straight. Posture +1.', 'Roll your neck slowly. Relief buff.'],
       'pausa-longa': ['PAUSE. Save your progress.', 'Time to leave the dungeon.', 'Checkpoint! Stand up.'],

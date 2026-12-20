@@ -37,11 +37,7 @@ function Bubbles({ n = 14 }: { n?: number }) {
   return (
     <>
       {list.map((b, i) => (
-        <span
-          key={i}
-          className="ae-bubble"
-          style={{ left: `${b.x}%`, width: b.s, height: b.s, animationDuration: `${b.d}s`, animationDelay: `${b.delay}s` }}
-        />
+        <span key={i} className="ae-bubble" style={{ left: `${b.x}%`, width: b.s, height: b.s, animationDuration: `${b.d}s`, animationDelay: `${b.delay}s` }} />
       ))}
     </>
   )
@@ -102,13 +98,11 @@ function Background() {
   )
 }
 
-function ToastFrame({ icon = 'relogio', title, body, actions }: ToastFrameProps) {
+function ToastFrame({ icon = 'relogio', scene, title, body, actions }: ToastFrameProps) {
   const { ui } = useTheme()
   return (
     <div className="ae-glass ae-toast">
-      <div className="ae-orb">
-        <ui.Icon name={icon} size={24} />
-      </div>
+      <div className="ae-orb">{scene ? <ui.Scene name={scene} size="sm" /> : <ui.Icon name={icon} size={24} />}</div>
       <div className="ae-toast-text">
         <div className="ae-toast-title">{title}</div>
         {body && <div className="ae-toast-body">{body}</div>}
@@ -126,12 +120,12 @@ function ToastFrame({ icon = 'relogio', title, body, actions }: ToastFrameProps)
   )
 }
 
-function OverlayFrame({ icon = 'pausa', kicker, title, body, countdownSec, actions, onDismiss }: OverlayFrameProps) {
+function OverlayFrame({ icon = 'pausa', scene, kicker, title, body, countdownSec, actions, onDismiss }: OverlayFrameProps) {
   const { ui } = useTheme()
   const t = useT()
   const [left, setLeft] = useState(countdownSec ?? null)
   useEffect(() => {
-    if (countdownSec == null) return
+    if (countdownSec == null) return setLeft(null)
     setLeft(countdownSec)
     const id = setInterval(() => setLeft((v) => (v != null && v > 0 ? v - 1 : 0)), 1000)
     return () => clearInterval(id)
@@ -141,6 +135,11 @@ function OverlayFrame({ icon = 'pausa', kicker, title, body, countdownSec, actio
     <div className="ae-overlay">
       <Scene bubbles={24} />
       <div className="ae-overlay-main">
+        {scene && (
+          <div className="ae-scene-glass">
+            <ui.Scene name={scene} />
+          </div>
+        )}
         <div className="ae-kicker">{kicker ?? t('notice.long')}</div>
         {left != null ? (
           <div className="ae-glass-digits">
@@ -229,8 +228,16 @@ const theme: ThemeDefinition = {
   },
   copy: {
     'pt-BR': {
-      'tempo-continuo': ['{tempo} seguidos. Que tal um pouco de ar fresco?', 'Já faz {tempo}. Respira fundo e se mexe um pouco.', '{tempo} na tela. O céu lá fora tá te esperando.'],
-      'regra-20': ['Olhe para longe, como quem olha o horizonte. 20 s.', 'Descansa os olhos: algo bem distante, 20 segundos.', 'Pisca devagar e olha pela janela.'],
+      'tempo-continuo': [
+        '{tempo} seguidos. Que tal um pouco de ar fresco?',
+        'Já faz {tempo}. Respira fundo e se mexe um pouco.',
+        '{tempo} na tela. O céu lá fora tá te esperando.'
+      ],
+      'regra-20': [
+        'Olhe para longe, como quem olha o horizonte. 20 s.',
+        'Descansa os olhos: algo bem distante, 20 segundos.',
+        'Pisca devagar e olha pela janela.'
+      ],
       'micro-pausa': ['Solta os ombros. Leve como uma bolha.', 'Alonga os braços para o céu.', 'Gira o pescoço com calma.'],
       'pausa-longa': ['Hora de respirar.', 'Vai tomar um ar.', 'Uma pausa de verdade.'],
       dormir: ['Hora de descansar.', 'Já são {hora}. A noite tá calma.', 'Desliga devagar. Amanhã o céu tá azul de novo.'],
@@ -239,7 +246,11 @@ const theme: ThemeDefinition = {
       'saudacao-noite': ['Boa noite.']
     },
     en: {
-      'tempo-continuo': ['{tempo} straight. How about some fresh air?', "It's been {tempo}. Breathe in and move a little.", '{tempo} on the screen. The sky outside is waiting.'],
+      'tempo-continuo': [
+        '{tempo} straight. How about some fresh air?',
+        "It's been {tempo}. Breathe in and move a little.",
+        '{tempo} on the screen. The sky outside is waiting.'
+      ],
       'regra-20': ['Look far away, like at the horizon. 20 s.', 'Rest your eyes: something far away, 20 seconds.', 'Blink slowly and look out the window.'],
       'micro-pausa': ['Drop your shoulders. Light as a bubble.', 'Stretch your arms up to the sky.', 'Roll your neck gently.'],
       'pausa-longa': ['Time to breathe.', 'Go get some air.', 'A real break.'],

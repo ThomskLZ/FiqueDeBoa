@@ -13,13 +13,11 @@ function Background() {
   return <div className="pp-bg" aria-hidden="true" />
 }
 
-function ToastFrame({ icon = 'relogio', title, body, actions }: ToastFrameProps) {
+function ToastFrame({ icon = 'relogio', scene, title, body, actions }: ToastFrameProps) {
   const { ui } = useTheme()
   return (
     <div className="pp-toast">
-      <div className="pp-toast-sun">
-        <ui.Icon name={icon} size={20} />
-      </div>
+      <div className="pp-toast-sun">{scene ? <ui.Scene name={scene} size="sm" /> : <ui.Icon name={icon} size={20} />}</div>
       <div className="pp-toast-text">
         <div className="pp-toast-title">{title}</div>
         {body && <div className="pp-toast-body">{body}</div>}
@@ -37,12 +35,12 @@ function ToastFrame({ icon = 'relogio', title, body, actions }: ToastFrameProps)
   )
 }
 
-function OverlayFrame({ kicker, title, body, countdownSec, actions, onDismiss }: OverlayFrameProps) {
+function OverlayFrame({ scene, kicker, title, body, countdownSec, actions, onDismiss }: OverlayFrameProps) {
   const { ui } = useTheme()
   const t = useT()
   const [left, setLeft] = useState(countdownSec ?? null)
   useEffect(() => {
-    if (countdownSec == null) return
+    if (countdownSec == null) return setLeft(null)
     setLeft(countdownSec)
     const id = setInterval(() => setLeft((v) => (v != null && v > 0 ? v - 1 : 0)), 1000)
     return () => clearInterval(id)
@@ -52,6 +50,7 @@ function OverlayFrame({ kicker, title, body, countdownSec, actions, onDismiss }:
     <div className="pp-overlay">
       <div className="pp-overlay-sun" />
       <div className="pp-overlay-card">
+        {scene && <ui.Scene name={scene} />}
         <div className="fdb-kicker">{kicker ?? t('notice.long')}</div>
         <h1 className="pp-overlay-title">{title}</h1>
         {body && <p className="pp-overlay-body">{body}</p>}

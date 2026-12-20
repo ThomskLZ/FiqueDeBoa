@@ -22,14 +22,12 @@ function Background() {
   )
 }
 
-function ToastFrame({ icon = 'relogio', title, body, actions }: ToastFrameProps) {
+function ToastFrame({ icon = 'relogio', scene, title, body, actions }: ToastFrameProps) {
   const { ui } = useTheme()
   return (
     <div className="nb-toast">
       <span className="nb-toast-tag">FiqueDeBoa</span>
-      <div className="nb-toast-icon">
-        <ui.Icon name={icon} size={24} />
-      </div>
+      <div className="nb-toast-icon">{scene ? <ui.Scene name={scene} size="sm" /> : <ui.Icon name={icon} size={24} />}</div>
       <div className="nb-toast-text">
         <div className="nb-toast-title">{title}</div>
         {body && <div className="nb-toast-body">{body}</div>}
@@ -47,12 +45,12 @@ function ToastFrame({ icon = 'relogio', title, body, actions }: ToastFrameProps)
   )
 }
 
-function OverlayFrame({ kicker, title, body, countdownSec, actions, onDismiss }: OverlayFrameProps) {
+function OverlayFrame({ scene, kicker, title, body, countdownSec, actions, onDismiss }: OverlayFrameProps) {
   const { ui } = useTheme()
   const t = useT()
   const [left, setLeft] = useState(countdownSec ?? null)
   useEffect(() => {
-    if (countdownSec == null) return
+    if (countdownSec == null) return setLeft(null)
     setLeft(countdownSec)
     const t = setInterval(() => setLeft((v) => (v != null && v > 0 ? v - 1 : 0)), 1000)
     return () => clearInterval(t)
@@ -66,6 +64,11 @@ function OverlayFrame({ kicker, title, body, countdownSec, actions, onDismiss }:
         <span>{t('notice.optional')}</span>
       </div>
       <div className="nb-poster-main">
+        {scene && (
+          <div className="nb-scene-sticker">
+            <ui.Scene name={scene} />
+          </div>
+        )}
         <div className="nb-poster-title">{title}</div>
         {body && <p className="nb-poster-body">{body}</p>}
         <Squiggle size={160} />

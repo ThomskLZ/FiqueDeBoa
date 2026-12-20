@@ -110,7 +110,7 @@ function ToastView() {
 
   return (
     <div className={`fdb-notice-toast ${leaving ? 'leaving' : ''}`} onMouseEnter={() => (hover.current = true)} onMouseLeave={() => (hover.current = false)}>
-      <ui.ToastFrame icon={phase === 'done' ? 'check' : content.icon} title={title} body={body} actions={actions} />
+      <ui.ToastFrame icon={phase === 'done' ? 'check' : content.icon} scene={phase === 'done' ? undefined : content.scene} title={title} body={body} actions={actions} />
     </div>
   )
 }
@@ -159,6 +159,7 @@ function OverlayView() {
     <div className={`fdb-notice-overlay ${leaving ? 'leaving' : ''}`}>
       <ui.OverlayFrame
         icon={done ? 'check' : content.icon}
+        scene={done ? undefined : content.scene}
         kicker={content.kicker}
         title={done ? t('notice.done') : content.title}
         body={done ? undefined : content.body}

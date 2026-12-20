@@ -399,3 +399,7 @@ html[data-window='overlay'] .ae-overlay-main { transform: scale(clamp(1, calc(10
 [data-theme='aero'] .fdb-toggle-knob { box-shadow: inset 0 1px 0 #fff, 0 2px 4px rgba(0, 60, 120, 0.4); }
 [data-theme='aero'] .fdb-select select:hover,
 [data-theme='aero'] .fdb-field input:hover { box-shadow: inset 0 1px 3px rgba(0, 60, 120, 0.2), 0 0 8px rgba(90, 190, 255, 0.5); }
+
+/* Cena dos avisos dentro de uma bolha de vidro */
+.ae-scene-glass { width: 260px; height: 210px; margin: 0 auto 10px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.95), rgba(220, 242, 255, 0.55) 45%, rgba(150, 210, 250, 0.35)); box-shadow: inset 0 2px 0 #fff, inset 0 -18px 40px rgba(40, 140, 220, 0.25), 0 20px 40px -20px rgba(10, 70, 130, 0.5); }
+.ae-scene-glass .fdb-scene { margin: 0; }
