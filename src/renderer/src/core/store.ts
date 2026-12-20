@@ -1,18 +1,20 @@
 import { create } from 'zustand'
-import { DEFAULT_SETTINGS, type FdbApi, type LiveStatus, type Settings } from '../../../shared/types'
+import { DEFAULT_SETTINGS, type CalendarEvent, type CalendarStatus, type FdbApi, type FocusState, type LiveStatus, type Settings } from '../../../shared/types'
 import { createMockApi } from './mock'
 
 /** No Electron usa a API real; no navegador (só desenhando a UI) usa a falsa. */
 export const api: FdbApi = typeof window !== 'undefined' && window.fdb ? window.fdb : createMockApi()
 export const isElectron = typeof window !== 'undefined' && !!window.fdb
 
-export type Page = 'Today' | 'ThemeLab' | 'Settings'
+export type Page = 'Today' | 'Routine' | 'ThemeLab' | 'Settings'
 
 interface AppState {
   /** true depois que as configurações reais chegaram. */
   ready: boolean
   settings: Settings
   live: LiveStatus | null
+  focus: FocusState
+  calendar: { status: CalendarStatus; events: CalendarEvent[] }
   page: Page
   /** Theme Lab: usar dados de mentira em todas as telas. */
   mock: boolean
@@ -28,6 +30,8 @@ export const useStore = create<AppState>((set) => ({
   ready: false,
   settings: { ...DEFAULT_SETTINGS },
   live: null,
+  focus: { phase: 'idle', startedAt: 0, endsAt: 0, cycle: 0 },
+  calendar: { status: { connected: false }, events: [] },
   page: 'Today',
   mock: !isElectron,
   previewThemeId: null,
@@ -45,4 +49,8 @@ export function initStore(): void {
   void api.getSettings().then((settings) => useStore.setState({ settings, ready: true }))
   api.onSettings((settings) => useStore.setState({ settings }))
   api.onLive((live) => useStore.setState({ live }))
+  void api.getFocus().then((focus) => useStore.setState({ focus }))
+  api.onFocus((focus) => useStore.setState({ focus }))
+  void Promise.all([api.calendarStatus(), api.getEvents()]).then(([status, events]) => useStore.setState({ calendar: { status, events } }))
+  api.onCalendar((calendar) => useStore.setState({ calendar }))
 }

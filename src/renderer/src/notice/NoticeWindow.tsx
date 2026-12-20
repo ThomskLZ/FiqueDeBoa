@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider'
 import { api } from '../core/store'
 import { useT } from '../i18n'
-import { useContent, useNotice } from './hooks'
+import { useCloseRequest, useContent, useNotice } from './hooks'
 import { BuddyView } from './BuddyView'
 import type { NoticeResult } from '../../../shared/types'
 import './notice.css'
@@ -28,6 +28,7 @@ function ToastView() {
     if (result === 'dismiss' || result === 'snooze') play('dismiss')
     setTimeout(() => api.noticeResult(notice.id, result), 260)
   }
+  useCloseRequest(() => setLeaving(true))
 
   useEffect(() => {
     if (content) play('toast')
@@ -72,10 +73,12 @@ function ToastView() {
         },
         { label: t('action.snooze'), onClick: () => finish('snooze') }
       ]
-    : [
-        { label: t('action.go'), primary: true, onClick: () => finish('done') },
-        { label: t('action.later'), onClick: () => finish('dismiss') }
-      ]
+    : content.okOnly
+      ? [{ label: t('action.ok'), primary: true, onClick: () => finish('done') }]
+      : [
+          { label: t('action.go'), primary: true, onClick: () => finish('done') },
+          { label: t('action.later'), onClick: () => finish('dismiss') }
+        ]
 
   if (phase === 'counting') {
     title = t('notice.counting')
@@ -104,12 +107,17 @@ function OverlayView() {
   const notice = useNotice()
   const content = useContent(notice)
   const [done, setDone] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const left = useRef(false)
 
   const finish = (result: NoticeResult): void => {
-    if (!notice) return
+    if (!notice || left.current) return
+    left.current = true
     if (result === 'dismiss' && notice.primary) play('dismiss')
-    api.noticeResult(notice.id, result)
+    setLeaving(true)
+    setTimeout(() => api.noticeResult(notice.id, result), 420)
   }
+  useCloseRequest(() => setLeaving(true))
 
   useEffect(() => {
     if (!content || !notice) return
@@ -134,7 +142,7 @@ function OverlayView() {
 
   if (!notice || !content) return null
   return (
-    <div className="fdb-notice-overlay">
+    <div className={`fdb-notice-overlay ${leaving ? 'leaving' : ''}`}>
       <ui.OverlayFrame
         icon={done ? 'check' : content.icon}
         kicker={content.kicker}

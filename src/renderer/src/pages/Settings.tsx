@@ -6,16 +6,137 @@ import { fmtClock } from '../core/format'
 import { LANGUAGE_NAMES, useT, type MessageKey } from '../i18n'
 import { LOCALES } from '../../../shared/locale'
 import { MASCOTS } from '../mascot/registry'
-import type { BreakRule, DebugSpan, LanguageSetting, NoticeKind, NoticeStyle } from '../../../shared/types'
+import type { BreakKind, BreakRule, Category, DebugSpan, KnownApp, LanguageSetting, NoticeStyle, QuotaRule } from '../../../shared/types'
 
 const STYLES: NoticeStyle[] = ['auto', 'toast', 'buddy', 'overlay']
 
-const BREAK_ROWS: { kind: NoticeKind; name: MessageKey; every: [number, number, number]; duration?: [number, number, number, 's' | 'min'] }[] = [
+const BREAK_ROWS: { kind: BreakKind; name: MessageKey; every: [number, number, number]; duration?: [number, number, number, 's' | 'min'] }[] = [
   { kind: 'eyes', name: 'notice.eyes', every: [5, 60, 5], duration: [10, 60, 5, 's'] },
   { kind: 'micro', name: 'notice.micro', every: [10, 120, 5], duration: [15, 120, 5, 's'] },
   { kind: 'long', name: 'notice.long', every: [20, 180, 5], duration: [1, 20, 1, 'min'] },
   { kind: 'continuous', name: 'notice.continuous', every: [30, 240, 15] }
 ]
+
+const CATS: Category[] = ['distracao', 'neutro', 'produtivo']
+
+function CalendarPanel() {
+  const { ui, locale } = useTheme()
+  const t = useT()
+  const s = useStore((st) => st.settings)
+  const update = useStore((st) => st.updateSettings)
+  const { status } = useStore((st) => st.calendar)
+  const [working, setWorking] = useState(false)
+  const cal = s.calendar
+  const run = async (fn: () => Promise<unknown>): Promise<void> => {
+    setWorking(true)
+    try {
+      await fn()
+    } finally {
+      setWorking(false)
+    }
+  }
+  return (
+    <ui.Panel title={t('settings.calendar')} icon="agenda">
+      <p className="fdb-muted fdb-small" style={{ marginTop: 0 }}>
+        {t('settings.calHint')}
+      </p>
+      {status.connected ? (
+        <>
+          <p>
+            <b>{t('settings.calConnected', { email: status.email ?? 'Google' })}</b>
+            {status.lastSync && <span className="fdb-muted fdb-small"> · {t('settings.calLastSync', { hora: fmtClock(status.lastSync, locale) })}</span>}
+          </p>
+          <div className="fdb-row">
+            <ui.Button size="sm" icon="relogio" onClick={() => void run(() => api.calendarSync())}>
+              {t('settings.calSync')}
+            </ui.Button>
+            <ui.Button size="sm" variant="ghost" onClick={() => void run(() => api.calendarDisconnect())}>
+              {t('settings.calDisconnect')}
+            </ui.Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <ui.TextField label={t('settings.calClientId')} value={cal.clientId} placeholder="....apps.googleusercontent.com" onChange={(clientId) => void update({ calendar: { ...cal, clientId } })} />
+          <ui.TextField type="password" label={t('settings.calSecret')} value={cal.clientSecret} onChange={(clientSecret) => void update({ calendar: { ...cal, clientSecret } })} />
+          <ui.Button variant="primary" icon="agenda" onClick={() => !working && void run(() => api.calendarConnect())}>
+            {t('settings.calConnect')}
+          </ui.Button>
+        </>
+      )}
+      {status.connecting && <p className="fdb-small">{t('settings.calConnecting')}</p>}
+      {status.error && <p className="fdb-error fdb-small">{status.error === 'no-client' ? t('settings.calNoClient') : t('settings.calError', { erro: status.error })}</p>}
+      <ui.Slider
+        label={t('settings.calLead')}
+        value={cal.leadMin}
+        min={0}
+        max={30}
+        step={5}
+        format={(n) => t('routine.minFmt', { n })}
+        onChange={(leadMin) => void update({ calendar: { ...cal, leadMin } })}
+      />
+      <ui.Toggle checked={cal.busyHolds} onChange={(busyHolds) => void update({ calendar: { ...cal, busyHolds } })} label={t('settings.calBusy')} />
+    </ui.Panel>
+  )
+}
+
+function QuotasPanel() {
+  const { ui } = useTheme()
+  const t = useT()
+  const quotas = useStore((st) => st.settings.quotas)
+  const update = useStore((st) => st.updateSettings)
+  const [apps, setApps] = useState<KnownApp[]>([])
+  const [target, setTarget] = useState('cat:distracao')
+  const [limitMin, setLimitMin] = useState(60)
+  useEffect(() => void api.knownApps().then(setApps), [])
+
+  const label = (q: Pick<QuotaRule, 'target' | 'key'>): string =>
+    q.target === 'category' ? t('settings.quotaCat', { c: t(`cat.${q.key as Category}`) }) : (apps.find((a) => a.exe === q.key)?.name ?? q.key)
+  const setQuota = (id: string, patch: Partial<QuotaRule>): void => void update({ quotas: quotas.map((q) => (q.id === id ? { ...q, ...patch } : q)) })
+  const add = (): void => {
+    const [kind, key] = [target.slice(0, 3), target.slice(4)]
+    const rule: QuotaRule = { id: Math.random().toString(36).slice(2, 10), target: kind === 'cat' ? 'category' : 'app', key, limitMin, enabled: true }
+    void update({ quotas: [...quotas, rule] })
+  }
+  const options = [
+    ...CATS.map((c) => ({ value: `cat:${c}`, label: t('settings.quotaCat', { c: t(`cat.${c}`) }) })),
+    ...apps.map((a) => ({ value: `app:${a.exe}`, label: a.name }))
+  ]
+
+  return (
+    <ui.Panel title={t('settings.quotas')} icon="limite">
+      <p className="fdb-muted fdb-small" style={{ marginTop: 0 }}>
+        {t('settings.quotasHint')}
+      </p>
+      {quotas.length === 0 && <p className="fdb-muted">{t('settings.quotaEmpty')}</p>}
+      {quotas.map((q) => (
+        <div key={q.id} className="fdb-quota-row">
+          <b>{label(q)}</b>
+          <ui.Slider
+            label={t('settings.quotaLimit')}
+            value={q.limitMin}
+            min={15}
+            max={480}
+            step={15}
+            format={(v) => fmtMin(v)}
+            onChange={(v) => setQuota(q.id, { limitMin: v })}
+          />
+          <ui.Toggle checked={q.enabled} onChange={(enabled) => setQuota(q.id, { enabled })} />
+          <ui.Button size="sm" variant="ghost" icon="lixo" title={t('routine.delete')} onClick={() => void update({ quotas: quotas.filter((x) => x.id !== q.id) })} />
+        </div>
+      ))}
+      <div className="fdb-quota-add">
+        <ui.Select label={t('settings.quotaTarget')} value={target} options={options} onChange={setTarget} />
+        <ui.Slider label={t('settings.quotaLimit')} value={limitMin} min={15} max={480} step={15} format={(v) => fmtMin(v)} onChange={setLimitMin} />
+        <ui.Button size="sm" variant="primary" icon="mais" onClick={add}>
+          {t('settings.quotaAdd')}
+        </ui.Button>
+      </div>
+    </ui.Panel>
+  )
+}
+
+const fmtMin = (m: number): string => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}` : `${m}m`)
 
 export function SettingsPage() {
   const { ui, play, locale } = useTheme()
@@ -28,7 +149,7 @@ export function SettingsPage() {
   const loadSpans = (): void => void api.debugSpans(15).then(setSpans)
   useEffect(loadSpans, [])
 
-  const setRule = (kind: NoticeKind, patch: Partial<BreakRule>): void =>
+  const setRule = (kind: BreakKind, patch: Partial<BreakRule>): void =>
     void update({ breaks: { ...s.breaks, [kind]: { ...s.breaks[kind], ...patch } } })
 
   return (
@@ -82,7 +203,10 @@ export function SettingsPage() {
         </div>
       </Panel>
 
+      <QuotasPanel />
+
       <div className="fdb-grid fdb-two">
+        <CalendarPanel />
         <Panel title={t('settings.mascot')} icon="estrela">
           <Toggle checked={s.buddy.enabled} onChange={(enabled) => void update({ buddy: { ...s.buddy, enabled } })} label={t('settings.mascotOn')} />
           <Select

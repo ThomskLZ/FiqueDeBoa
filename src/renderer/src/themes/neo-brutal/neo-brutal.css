@@ -98,6 +98,7 @@
 [data-theme='neo-brutal'] .fdb-toggle-knob { border: var(--nb-b); box-shadow: none; top: 1px; left: 1px; width: 22px; height: 22px; }
 [data-theme='neo-brutal'] .fdb-toggle-switch.on { background: var(--fdb-tone-fresh); }
 [data-theme='neo-brutal'] .fdb-toggle-switch.on .fdb-toggle-knob { transform: translateX(22px); }
+[data-theme='neo-brutal'] .fdb-field input { border: var(--nb-b); box-shadow: 3px 3px 0 #111; font-weight: 600; }
 [data-theme='neo-brutal'] .fdb-select select { border: var(--nb-b); box-shadow: 3px 3px 0 #111; font-weight: 700; }
 [data-theme='neo-brutal'] .fdb-slider input { accent-color: #111; }
 

@@ -5,6 +5,11 @@ import { noticeContent, type NoticeContent } from '../core/notices'
 import { useT } from '../i18n'
 import type { Notice } from '../../../shared/types'
 
+/** Chamado quando o app pede para o aviso sair (ex.: outro aviso entrou no lugar). */
+export function useCloseRequest(cb: () => void): void {
+  useEffect(() => api.onNoticeClose(cb), []) // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 export function useNotice(): Notice | null {
   const [notice, setNotice] = useState<Notice | null>(null)
   // Espera as configurações (tema, idioma, som) antes de mostrar qualquer coisa.

@@ -8,6 +8,8 @@ const STRINGS = {
   'pt-BR': {
     open: 'Abrir FiqueDeBoa',
     breakNow: 'Fazer uma pausa agora',
+    focusStart: 'Começar foco ({min} min)',
+    focusStop: 'Parar o modo foco',
     mute: 'Silenciar avisos por 1 h',
     unmute: 'Voltar a avisar',
     pauseTracking: 'Pausar rastreamento',
@@ -18,6 +20,8 @@ const STRINGS = {
   en: {
     open: 'Open FiqueDeBoa',
     breakNow: 'Take a break now',
+    focusStart: 'Start focus ({min} min)',
+    focusStop: 'Stop focus mode',
     mute: 'Mute notices for 1 h',
     unmute: 'Resume notices',
     pauseTracking: 'Pause tracking',

@@ -1,6 +1,17 @@
 // Dados de mentira: usados no Theme Lab ("simular dia") e quando a interface roda fora do Electron
 // (ex.: abrir o servidor do Vite no navegador para desenhar).
-import { DEFAULT_SETTINGS, type FdbApi, type LiveStatus, type Settings, type TodayData, type TimelineSegment, type AppUsage } from '../../../shared/types'
+import {
+  DEFAULT_SETTINGS,
+  type AppUsage,
+  type CalendarEvent,
+  type FdbApi,
+  type FocusState,
+  type LiveStatus,
+  type RoutineBlock,
+  type Settings,
+  type TimelineSegment,
+  type TodayData
+} from '../../../shared/types'
 
 const MOCK_APPS: Omit<AppUsage, 'ms'>[] = [
   { exe: 'code.exe', name: 'VS Code', category: 'produtivo', icon: null },
@@ -63,13 +74,56 @@ export function mockLive(): LiveStatus {
 }
 
 /** API falsa completa, para rodar a interface no navegador. */
+const WEEKDAYS = [1, 2, 3, 4, 5]
+const MOCK_ROUTINES: RoutineBlock[] = [
+  { id: 'r1', title: 'Estudar', days: WEEKDAYS, start: '09:00', end: '11:00', before: 10, atStart: true, atEnd: true, color: '#7bd957' },
+  { id: 'r2', title: 'Almoço', days: [0, 1, 2, 3, 4, 5, 6], start: '12:00', end: '13:00', before: 0, atStart: true, atEnd: false, color: '#ffd43b' },
+  { id: 'r3', title: 'Desenhar', days: [1, 3, 5, 6], start: '14:00', end: '16:30', before: 5, atStart: true, atEnd: true, color: '#ff8fb1' },
+  { id: 'r4', title: 'Caminhada', days: WEEKDAYS, start: '18:00', end: '18:45', before: 15, atStart: true, atEnd: true, color: '#7cc6ff' }
+]
+
+export function mockEvents(now = Date.now()): CalendarEvent[] {
+  const d = new Date(now)
+  d.setHours(0, 0, 0, 0)
+  const at = (h: number): number => d.getTime() + h * 3_600_000
+  return [
+    { id: 'e1', title: 'Reunião de design', start: at(15), end: at(16), allDay: false, busy: true },
+    { id: 'e2', title: 'Call com o cliente', start: at(19.5), end: at(20), allDay: false, busy: true },
+    { id: 'e3', title: 'Aniversário da Ana', start: at(24), end: at(48), allDay: true, busy: false }
+  ]
+}
+
 export function createMockApi(): FdbApi {
-  let settings: Settings = { ...DEFAULT_SETTINGS }
+  let settings: Settings = { ...DEFAULT_SETTINGS, routines: MOCK_ROUTINES, bedtime: { ...DEFAULT_SETTINGS.bedtime, enabled: true } }
   const settingsCbs = new Set<(s: Settings) => void>()
+  let focus: FocusState = { phase: 'idle', startedAt: 0, endsAt: 0, cycle: 0 }
+  const focusCbs = new Set<(f: FocusState) => void>()
+  const setFocus = (f: FocusState): void => {
+    focus = f
+    focusCbs.forEach((cb) => cb(f))
+  }
   return {
+    knownApps: async () => MOCK_APPS.map((a) => ({ exe: a.exe, name: a.name, icon: a.icon, category: a.category })),
+    getFocus: async () => focus,
+    focusStart: () => {
+      const now = Date.now()
+      setFocus({ phase: 'focus', startedAt: now, endsAt: now + settings.focus.focusMin * 60_000, cycle: 0 })
+    },
+    focusStop: () => setFocus({ phase: 'idle', startedAt: 0, endsAt: 0, cycle: 0 }),
+    onFocus: (cb) => {
+      focusCbs.add(cb)
+      return () => focusCbs.delete(cb)
+    },
+    getEvents: async () => mockEvents(),
+    calendarStatus: async () => ({ connected: false }),
+    calendarConnect: async () => ({ connected: false, error: 'no-client' }),
+    calendarDisconnect: async () => ({ connected: false }),
+    calendarSync: async () => ({ connected: false }),
+    onCalendar: () => () => {},
     systemLocale: navigator.language,
     getNotice: async () => null,
     noticeResult: () => {},
+    onNoticeClose: () => () => {},
     testNotice: () => {},
     setBuddyInteractive: () => {},
     getToday: async () => mockToday(),

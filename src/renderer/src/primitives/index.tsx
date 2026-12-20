@@ -5,6 +5,12 @@
 import { useEffect, useState, type ComponentType } from 'react'
 import {
   AppWindow,
+  CalendarDays,
+  Hourglass,
+  ListTodo,
+  Pencil,
+  Plus,
+  Trash2,
   BedDouble,
   Check,
   Clock,
@@ -49,7 +55,8 @@ import type {
   TimelineProps,
   TitleBarProps,
   ToastFrameProps,
-  ToggleProps
+  ToggleProps,
+  TextFieldProps
 } from '../theme/types'
 import './base.css'
 
@@ -77,7 +84,13 @@ const LUCIDE: Record<IconName, LucideLike> = {
   sol: Sun,
   lua: Moon,
   alongar: PersonStanding,
-  estrela: Star
+  estrela: Star,
+  agenda: CalendarDays,
+  rotina: ListTodo,
+  limite: Hourglass,
+  mais: Plus,
+  lixo: Trash2,
+  editar: Pencil
 }
 
 export function Icon({ name, size = 18 }: IconProps) {
@@ -415,7 +428,17 @@ export function Select({ value, options, onChange, label }: SelectProps) {
   )
 }
 
+export function TextField({ value, onChange, label, type = 'text', placeholder }: TextFieldProps) {
+  return (
+    <label className={`fdb-field type-${type}`}>
+      {label && <span>{label}</span>}
+      <input type={type} value={value} placeholder={placeholder} spellCheck={false} onChange={(e) => onChange(e.target.value)} />
+    </label>
+  )
+}
+
 export const DEFAULT_PRIMITIVES: Primitives = {
+  TextField,
   Panel,
   Button,
   Badge,

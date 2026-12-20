@@ -64,3 +64,9 @@ html[data-window='buddy'] body { background: transparent; overflow: hidden; }
   box-shadow: var(--fdb-shadow);
 }
 @keyframes fdb-buddy-pop { from { transform: scale(0.4); opacity: 0; } }
+
+/* Saídas */
+.fdb-notice-overlay.leaving { animation: fdb-notice-fade-out 400ms ease-in both; }
+.fdb-buddy-bubble.leaving { animation: fdb-buddy-pop-out 260ms ease-in both; pointer-events: none; }
+@keyframes fdb-notice-fade-out { to { opacity: 0; transform: scale(1.03); } }
+@keyframes fdb-buddy-pop-out { to { transform: scale(0.5); opacity: 0; } }

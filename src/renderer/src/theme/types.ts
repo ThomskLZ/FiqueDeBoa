@@ -65,6 +65,12 @@ export type IconName =
   | 'lua'
   | 'alongar'
   | 'estrela'
+  | 'agenda'
+  | 'rotina'
+  | 'limite'
+  | 'mais'
+  | 'lixo'
+  | 'editar'
 
 export type SoundEvent = 'click' | 'toast' | 'break-start' | 'break-end' | 'success' | 'buddy-hi' | 'dismiss'
 
@@ -192,6 +198,13 @@ export interface SliderProps {
   label?: ReactNode
   format?: (v: number) => string
 }
+export interface TextFieldProps {
+  value: string
+  onChange: (v: string) => void
+  label?: ReactNode
+  type?: 'text' | 'time' | 'password'
+  placeholder?: string
+}
 export interface SelectProps {
   value: string
   options: { value: string; label: string }[]
@@ -218,9 +231,10 @@ export interface Primitives {
   Toggle: ComponentType<ToggleProps>
   Slider: ComponentType<SliderProps>
   Select: ComponentType<SelectProps>
+  TextField: ComponentType<TextFieldProps>
 }
 
-export type SlotName = 'Today' | 'ThemeLab' | 'Settings'
+export type SlotName = 'Today' | 'Routine' | 'ThemeLab' | 'Settings'
 
 export type CopyKey = 'tempo-continuo' | 'regra-20' | 'micro-pausa' | 'pausa-longa' | 'dormir' | 'saudacao-manha' | 'saudacao-tarde' | 'saudacao-noite'
 

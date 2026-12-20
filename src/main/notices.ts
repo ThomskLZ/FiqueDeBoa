@@ -8,6 +8,8 @@ import type { Notice, NoticeResult } from '../shared/types'
 
 const TOAST_W = 470
 const TOAST_H = 230
+/** Tempo da animação de saída antes de destruir a janela. */
+const CLOSE_ANIM_MS = 650
 
 interface Active {
   notice: Notice
@@ -28,10 +30,17 @@ function settle(result: NoticeResult): void {
   const a = active
   a.settled = true
   active = null
+  // Pede a animação de saída a todas as janelas (em vários monitores, as outras também saem
+  // bonitas) e só destrói depois que ela termina.
   for (const w of a.windows) {
     byWebContents.delete(w.webContents.id)
-    if (!w.isDestroyed()) w.destroy()
+    if (w.isDestroyed()) continue
+    w.setIgnoreMouseEvents(true)
+    w.webContents.send('notice:close')
   }
+  setTimeout(() => {
+    for (const w of a.windows) if (!w.isDestroyed()) w.destroy()
+  }, CLOSE_ANIM_MS)
   a.onResult(result)
 }
 
@@ -44,7 +53,12 @@ function devCapture(win: BrowserWindow, name: string): void {
     void win.webContents.capturePage().then((img) => {
       writeFileSync(join(dir, `${name}.png`), img.toPNG())
       // Fecha logo depois do print para não atrapalhar quem está usando o PC.
-      if (process.env.FDB_CAPTURE_CLOSE) settle('dismiss')
+      if (!process.env.FDB_CAPTURE_CLOSE) return
+      settle('dismiss')
+      // Print no meio da animação de saída.
+      setTimeout(() => {
+        if (!win.isDestroyed()) void win.webContents.capturePage().then((i) => writeFileSync(join(dir, `${name}-exit.png`), i.toPNG()))
+      }, 430)
     })
   }, 2500)
 }

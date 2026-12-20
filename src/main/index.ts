@@ -3,8 +3,13 @@ import { join } from 'node:path'
 import * as db from './db'
 import { getSettings, loadSettings, settingsEvents, updateSettings } from './settings'
 import { getSessionMs, onLive, startTracker, stopTracker } from './tracker'
-import { breakNow, startScheduler, testNotice } from './scheduler'
+import { breakNow, resetShortBreaks, startScheduler } from './scheduler'
 import { registerNoticeIpc } from './notices'
+import { startDirector } from './director'
+import { focusStart, focusStop, getFocus, onFocus, setBreakReset, startFocus } from './focus'
+import { startReminders } from './reminders'
+import * as calendar from './calendar'
+import { testNotice } from './demo'
 import { loadRenderer, preloadPath, resource } from './windows'
 import { tr } from './i18n'
 import type { Category, NoticeKind, NoticeLevel, Settings, TodayData } from '../shared/types'
@@ -109,7 +114,10 @@ function buildTrayMenu(): Menu {
   const muted = s.mutedUntil > Date.now()
   return Menu.buildFromTemplate([
     { label: tr('open'), click: showWindow },
-    { label: tr('breakNow'), click: () => breakNow(getSessionMs()) },
+    { label: tr('breakNow'), click: () => breakNow() },
+    getFocus().phase === 'idle'
+      ? { label: tr('focusStart', { min: String(s.focus.focusMin) }), click: () => focusStart() }
+      : { label: tr('focusStop'), click: () => focusStop() },
     { type: 'separator' },
     muted
       ? { label: tr('unmute'), click: () => updateSettings({ mutedUntil: 0 }) }
@@ -162,6 +170,15 @@ function registerIpc(): void {
   ipcMain.handle('debug:spans', (_e, limit: number) => db.lastSpans(Math.min(limit, 500)))
   ipcMain.handle('app:category', (_e, exe: string, category: Category) => db.setCategory(exe, category))
   ipcMain.on('notice:test', (_e, kind: NoticeKind, level?: NoticeLevel) => testNotice(kind, getSessionMs(), level))
+  ipcMain.handle('apps:known', () => db.knownApps())
+  ipcMain.handle('focus:get', () => getFocus())
+  ipcMain.on('focus:start', () => focusStart())
+  ipcMain.on('focus:stop', () => focusStop())
+  ipcMain.handle('calendar:events', () => calendar.getEvents())
+  ipcMain.handle('calendar:status', () => calendar.getStatus())
+  ipcMain.handle('calendar:connect', () => calendar.connect())
+  ipcMain.handle('calendar:disconnect', () => calendar.disconnect())
+  ipcMain.handle('calendar:sync', () => calendar.sync())
   ipcMain.on('win:minimize', (e) => BrowserWindow.fromWebContents(e.sender)?.minimize())
   ipcMain.on('win:close', (e) => BrowserWindow.fromWebContents(e.sender)?.close())
 }
@@ -180,10 +197,20 @@ app.whenReady().then(() => {
     broadcast('settings', next)
   })
   onLive((live) => broadcast('live', live))
+  onFocus((f) => {
+    broadcast('focus', f)
+    refreshTray()
+  })
+  calendar.calendarEvents.on('update', (payload) => broadcast('calendar', payload))
 
   registerNoticeIpc()
   startTracker()
+  setBreakReset(resetShortBreaks)
+  startDirector()
   startScheduler()
+  startFocus()
+  calendar.startCalendar()
+  startReminders()
   createTray()
   createWindow(!process.argv.includes('--hidden'))
 

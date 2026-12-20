@@ -1,4 +1,4 @@
-// Monta o conteúdo de cada tipo de aviso (texto do tema/idioma + ícone + nível).
+// Monta o conteúdo de cada tipo de aviso (texto do tema/idioma + ícone + gesto do mascote).
 // Usado pelas janelas reais de aviso e pelas prévias do Theme Lab.
 import type { NoticeKind } from '../../../shared/types'
 import type { CopyKey, IconName } from '../theme/types'
@@ -9,6 +9,7 @@ import type { MascotState } from '../mascot/types'
 export type PreviewKind = NoticeKind | 'sleep'
 
 export interface NoticeContent {
+  /** Nível sugerido (o real vem do aviso; isto serve para as prévias). */
   level: 'toast' | 'overlay'
   icon: IconName
   kicker?: string
@@ -19,6 +20,8 @@ export interface NoticeContent {
   /** Gesto do mascote ao avisar e durante a contagem. */
   gesture: MascotState
   countGesture?: MascotState
+  /** Só um botão ("Valeu"): lembretes que não pedem decisão. */
+  okOnly?: boolean
 }
 
 type T = (key: MessageKey, vars?: Record<string, string | number>) => string
@@ -45,5 +48,40 @@ export function noticeContent(kind: PreviewKind, durationSec: number, vars: Reco
       }
     case 'sleep':
       return { level: 'overlay', icon: 'dormir', kicker: t('notice.sleep'), title: pickCopy(copy('dormir'), vars), body: t('notice.sleepBody'), gesture: 'yawn' }
+
+    case 'routine':
+      if (vars.fase === 'before') return { level: 'toast', icon: 'rotina', title: t('notice.routineSoon', vars), body: t('notice.routineSoonBody', vars), gesture: 'point', okOnly: true }
+      if (vars.fase === 'start') return { level: 'toast', icon: 'rotina', title: t('notice.routineStart', vars), body: t('notice.routineStartBody', vars), gesture: 'celebrate', okOnly: true }
+      return {
+        level: 'toast',
+        icon: 'rotina',
+        title: t('notice.routineEnd', vars),
+        body: vars.proximo ? t('notice.routineNext', vars) : t('notice.routineEndBody'),
+        gesture: 'point',
+        okOnly: true
+      }
+
+    case 'bedtime':
+      if (vars.fase === 'now') return { level: 'overlay', icon: 'dormir', kicker: t('notice.sleep'), title: pickCopy(copy('dormir'), vars), body: t('notice.sleepBody'), gesture: 'yawn' }
+      if (vars.fase === 'late') return { level: 'toast', icon: 'dormir', title: t('notice.bedLate', vars), body: t('notice.bedLateBody', vars), gesture: 'yawn', okOnly: true }
+      return { level: 'toast', icon: 'dormir', title: t('notice.bedSoon', vars), body: t('notice.bedSoonBody'), gesture: 'yawn', okOnly: true }
+
+    case 'calendar':
+      return {
+        level: 'toast',
+        icon: 'agenda',
+        title: Number(vars.min) > 0 ? t('notice.calendar', vars) : t('notice.calendarNow', vars),
+        body: t('notice.calendarBody', vars),
+        gesture: 'point',
+        okOnly: true
+      }
+
+    case 'focus':
+      if (vars.fase === 'break') return { level: 'toast', icon: 'foco', title: t('notice.focusBreak'), body: t('notice.focusBreakBody', vars), gesture: 'celebrate', okOnly: true }
+      if (vars.fase === 'back') return { level: 'toast', icon: 'foco', title: t('notice.focusBack'), body: t('notice.focusBackBody'), gesture: 'point' }
+      return { level: 'toast', icon: 'foco', title: t('notice.focusNudge', vars), body: t('notice.focusNudgeBody', vars), gesture: 'point', okOnly: true }
+
+    case 'quota':
+      return { level: 'toast', icon: 'limite', title: t('notice.quota', vars), body: t('notice.quotaBody', vars), gesture: 'point', okOnly: true }
   }
 }

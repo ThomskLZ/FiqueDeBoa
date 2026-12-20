@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { buildAgenda } from '../core/agenda'
 import { useTheme } from '../theme/ThemeProvider'
 import { useLive, useNow, useToday } from '../core/hooks'
 import { api, useStore } from '../core/store'
+import { mockEvents } from '../core/mock'
 import { firstCopy } from '../core/copy'
 import { fmtClock, fmtDate, fmtDuration, greetingKey } from '../core/format'
 import { useT } from '../i18n'
@@ -33,6 +35,83 @@ function LiveChip() {
       <span className="fdb-live-dot" />
       {text}
     </ui.Badge>
+  )
+}
+
+function FocusCard() {
+  const { ui } = useTheme()
+  const t = useT()
+  const focus = useStore((s) => s.focus)
+  const cfg = useStore((s) => s.settings.focus)
+  const now = useNow(1000)
+  const { Panel, Button, Ring } = ui
+
+  if (focus.phase === 'idle') {
+    return (
+      <Panel title={t('today.focus')} icon="foco">
+        <p className="fdb-muted" style={{ marginTop: 0 }}>
+          {t('today.focusIdle', { min: cfg.focusMin, pausa: cfg.breakMin })}
+        </p>
+        <Button variant="primary" icon="foco" onClick={() => api.focusStart()}>
+          {t('today.focusStart')}
+        </Button>
+      </Panel>
+    )
+  }
+  const total = Math.max(focus.endsAt - focus.startedAt, 1)
+  const left = Math.max(focus.endsAt - now, 0)
+  const waiting = focus.phase === 'break' && focus.endsAt === 0
+  const mm = Math.floor(left / 60_000)
+  const ss = Math.floor((left % 60_000) / 1000)
+  return (
+    <Panel title={t('today.focus')} icon="foco" tone={focus.phase === 'focus' ? 'cool' : 'fresh'}>
+      <div className="fdb-focus">
+        <Ring value={waiting ? 1 : 1 - left / total} size={112} tone="accent">
+          <b className="fdb-ring-pct">{waiting ? '✓' : `${mm}:${String(ss).padStart(2, '0')}`}</b>
+        </Ring>
+        <div className="fdb-focus-info">
+          <b>{t(waiting ? 'today.focusWaiting' : focus.phase === 'focus' ? 'today.focusRunning' : 'today.focusBreak')}</b>
+          <span className="fdb-muted fdb-small">{t('today.focusRounds', { n: focus.cycle })}</span>
+          <Button size="sm" onClick={() => api.focusStop()}>
+            {t('today.focusStop')}
+          </Button>
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
+function NextCard() {
+  const { ui, locale } = useTheme()
+  const t = useT()
+  const settings = useStore((s) => s.settings)
+  const events = useStore((s) => s.calendar.events)
+  const mock = useStore((s) => s.mock)
+  const now = useNow(30_000)
+  const [mockEv] = useState(() => (mock ? mockEvents() : []))
+  const items = buildAgenda(settings, mock ? mockEv : events, now).slice(0, 6)
+  const ICON = { routine: 'rotina', calendar: 'agenda', bedtime: 'dormir' } as const
+  return (
+    <ui.Panel title={t('today.next')} icon="agenda">
+      {items.length === 0 && <p className="fdb-muted">{t('today.nextEmpty')}</p>}
+      {items.map((i) => {
+        const current = !i.allDay && i.start <= now && i.end > now
+        return (
+          <div key={i.id} className={`fdb-agenda-row ${current ? 'now' : ''}`}>
+            <span className="fdb-agenda-time">
+              {i.allDay ? '—' : i.source === 'bedtime' ? fmtClock(i.start, locale) : `${fmtClock(i.start, locale)}–${fmtClock(i.end, locale)}`}
+            </span>
+            <i style={{ background: i.color ?? (i.source === 'calendar' ? 'var(--fdb-tone-cool)' : 'var(--fdb-surface-2)') }} />
+            <b>{i.source === 'bedtime' ? t('today.bedtime') : i.title}</b>
+            {current ? (
+              <ui.Badge tone="accent">{t('today.now')}</ui.Badge>
+            ) : (
+              <ui.Icon name={ICON[i.source]} size={16} />
+            )}
+          </div>
+        )
+      })}
+    </ui.Panel>
   )
 }
 
@@ -102,6 +181,11 @@ export function TodayPage() {
             hint={t(n === 1 ? 'today.appsOne' : 'today.appsMany', { n })}
           />
         </Panel>
+      </div>
+
+      <div className="fdb-grid fdb-two">
+        <FocusCard />
+        <NextCard />
       </div>
 
       <Panel title={t('today.timeline')} icon="relogio">

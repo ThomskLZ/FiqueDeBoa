@@ -6,7 +6,7 @@ import { THEMES } from '../theme/registry'
 import { api, isElectron, useStore } from '../core/store'
 import { noticeContent, type NoticeContent, type PreviewKind } from '../core/notices'
 import { fmtClock, fmtDuration } from '../core/format'
-import { localized, useT } from '../i18n'
+import { localized, useT, type MessageKey } from '../i18n'
 import type { IconName, SoundEvent, Tone } from '../theme/types'
 import type { NoticeKind, NoticeLevel } from '../../../shared/types'
 import { MASCOTS, useMascot } from '../mascot/registry'
@@ -32,6 +32,13 @@ const REAL: { kind: NoticeKind; icon: IconName; level?: NoticeLevel }[] = [
   { kind: 'micro', icon: 'alongar' },
   { kind: 'long', icon: 'pausa' },
   { kind: 'continuous', icon: 'estrela', level: 'buddy' }
+]
+const REMINDERS: { kind: NoticeKind; icon: IconName; label: MessageKey }[] = [
+  { kind: 'routine', icon: 'rotina', label: 'notice.routine' },
+  { kind: 'calendar', icon: 'agenda', label: 'notice.calendarName' },
+  { kind: 'focus', icon: 'foco', label: 'notice.focus' },
+  { kind: 'quota', icon: 'limite', label: 'notice.quotaName' },
+  { kind: 'bedtime', icon: 'dormir', label: 'notice.sleep' }
 ]
 
 /** Palco do mascote: escolhe o pacote e dispara cada estado. */
@@ -114,7 +121,7 @@ export function ThemeLabPage() {
     if (content.level === 'toast') hideTimer.current = setTimeout(() => setPreview({ kind: 'none' }), 7000)
   }
 
-  const names: Record<NoticeKind, string> = {
+  const names: Partial<Record<NoticeKind, string>> = {
     continuous: t('notice.continuous'),
     eyes: t('notice.eyes'),
     micro: t('notice.micro'),
@@ -233,6 +240,14 @@ export function ThemeLabPage() {
               {REAL.map((r) => (
                 <Button key={`${r.kind}-${r.level}`} size="sm" icon={r.icon} onClick={() => api.testNotice(r.kind, r.level)}>
                   {r.level === 'buddy' ? t('style.buddy') : names[r.kind]}
+                </Button>
+              ))}
+            </div>
+            <div className="fdb-row">
+              <span className="fdb-lab-label">{t('lab.reminders')}</span>
+              {REMINDERS.map((r) => (
+                <Button key={r.kind} size="sm" icon={r.icon} onClick={() => api.testNotice(r.kind)}>
+                  {t(r.label)}
                 </Button>
               ))}
             </div>

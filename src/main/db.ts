@@ -2,7 +2,7 @@
 import Database from 'better-sqlite3'
 import { app as electronApp } from 'electron'
 import { join } from 'node:path'
-import type { AppUsage, Category, DebugSpan, TimelineSegment } from '../shared/types'
+import type { AppUsage, Category, DebugSpan, KnownApp, TimelineSegment } from '../shared/types'
 
 let db: Database.Database
 
@@ -246,4 +246,34 @@ export function lastSpans(limit: number): DebugSpan[] {
     )
     .all(limit) as { id: number; exe: string | null; title: string | null; afk: number; start_ts: number; end_ts: number }[]
   return rows.map((r) => ({ id: r.id, exe: r.exe, title: r.title, afk: r.afk === 1, start: r.start_ts, end: r.end_ts }))
+}
+
+export function categoryOf(exe: string): Category | null {
+  const row = db.prepare('SELECT category FROM app WHERE exe = ?').get(exe) as { category: Category } | undefined
+  return row?.category ?? null
+}
+
+export function knownApps(): KnownApp[] {
+  return db.prepare('SELECT exe, name, icon, category FROM app ORDER BY name COLLATE NOCASE').all() as KnownApp[]
+}
+
+/** Tempo ativo desde `from`, por app e por categoria. */
+export function usageSince(from: number, now = Date.now()): { byExe: Map<string, number>; byCat: Map<string, number>; names: Map<string, string> } {
+  const rows = db
+    .prepare(
+      `SELECT a.exe, a.name, a.category, SUM(MIN(s.end_ts, ?) - MAX(s.start_ts, ?)) AS ms
+         FROM span s JOIN app a ON a.id = s.app_id
+        WHERE s.afk = 0 AND s.end_ts > ?
+        GROUP BY a.exe`
+    )
+    .all(now, from, from) as { exe: string; name: string; category: Category; ms: number }[]
+  const byExe = new Map<string, number>()
+  const byCat = new Map<string, number>()
+  const names = new Map<string, string>()
+  for (const r of rows) {
+    byExe.set(r.exe, r.ms)
+    names.set(r.exe, r.name)
+    byCat.set(r.category, (byCat.get(r.category) ?? 0) + r.ms)
+  }
+  return { byExe, byCat, names }
 }

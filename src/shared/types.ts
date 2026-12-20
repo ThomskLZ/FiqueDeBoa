@@ -5,8 +5,11 @@ export type Category = 'produtivo' | 'neutro' | 'distracao'
 export type Locale = 'pt-BR' | 'en'
 export type LanguageSetting = 'auto' | Locale
 
-/** Tipos de aviso que o agendador dispara. */
-export type NoticeKind = 'eyes' | 'micro' | 'long' | 'continuous'
+/** Pausas do agendador (contam tempo de uso ativo). */
+export type BreakKind = 'eyes' | 'micro' | 'long' | 'continuous'
+/** Todo tipo de aviso: pausas + lembretes de horário, foco e limites. */
+export type NoticeKind = BreakKind | 'routine' | 'bedtime' | 'calendar' | 'focus' | 'quota'
+export const BREAK_KINDS: BreakKind[] = ['eyes', 'micro', 'long', 'continuous']
 
 export interface BreakRule {
   enabled: boolean
@@ -18,7 +21,7 @@ export interface BreakRule {
   style: NoticeStyle
 }
 
-export type BreakRules = Record<NoticeKind, BreakRule>
+export type BreakRules = Record<BreakKind, BreakRule>
 
 export const DEFAULT_BREAKS: BreakRules = {
   eyes: { enabled: true, everyMin: 20, durationSec: 20, style: 'auto' },
@@ -42,6 +45,100 @@ export interface Settings {
   /** 'auto' = o mascote sugerido pelo tema. */
   mascotId: string
   buddy: BuddySettings
+  routines: RoutineBlock[]
+  bedtime: BedtimeSettings
+  focus: FocusSettings
+  quotas: QuotaRule[]
+  calendar: CalendarSettings
+}
+
+/** Bloco da rotina. Dias: 0 = domingo ... 6 = sábado. Horários "HH:MM". */
+export interface RoutineBlock {
+  id: string
+  title: string
+  days: number[]
+  start: string
+  end: string
+  color?: string
+  /** Avisar X minutos antes (0 = não avisa). */
+  before: number
+  atStart: boolean
+  atEnd: boolean
+}
+
+export interface BedtimeSettings {
+  enabled: boolean
+  time: string
+  days: number[]
+  /** Primeiro aviso X minutos antes. */
+  warnMin: number
+  /** Depois da hora, lembra de novo a cada X minutos (0 = não repete). */
+  repeatMin: number
+}
+
+export interface FocusSettings {
+  focusMin: number
+  breakMin: number
+  /** O mascote dá um toque quando um app de distração fica aberto no foco. */
+  nudge: boolean
+  nudgeAfterSec: number
+}
+
+/** Aviso (nunca bloqueio) quando um app ou categoria passa de X minutos no dia. */
+export interface QuotaRule {
+  id: string
+  target: 'app' | 'category'
+  /** exe do app ou nome da categoria. */
+  key: string
+  limitMin: number
+  enabled: boolean
+}
+
+export interface CalendarSettings {
+  enabled: boolean
+  /** Credenciais do app OAuth (tipo "Desktop") criadas no Google Cloud. */
+  clientId: string
+  clientSecret: string
+  /** Avisar X minutos antes do evento. */
+  leadMin: number
+  /** Durante um evento ocupado, as pausas esperam. */
+  busyHolds: boolean
+}
+
+export type FocusPhase = 'idle' | 'focus' | 'break'
+export interface FocusState {
+  phase: FocusPhase
+  startedAt: number
+  endsAt: number
+  /** Quantos blocos de foco já foram completados nesta sequência. */
+  cycle: number
+}
+
+export interface CalendarEvent {
+  id: string
+  title: string
+  start: number
+  end: number
+  allDay: boolean
+  /** Marca o horário como ocupado. */
+  busy: boolean
+  location?: string
+  link?: string
+}
+
+export interface CalendarStatus {
+  connected: boolean
+  connecting?: boolean
+  email?: string
+  error?: string
+  lastSync?: number
+}
+
+export interface KnownApp {
+  exe: string
+  name: string
+  icon: string | null
+  category: Category
 }
 
 export interface BuddySettings {
@@ -63,7 +160,12 @@ export const DEFAULT_SETTINGS: Settings = {
   mutedUntil: 0,
   trackingPaused: false,
   mascotId: 'auto',
-  buddy: { enabled: true, minGapMin: 30 }
+  buddy: { enabled: true, minGapMin: 30 },
+  routines: [],
+  bedtime: { enabled: false, time: '23:30', days: [0, 1, 2, 3, 4, 5, 6], warnMin: 30, repeatMin: 20 },
+  focus: { focusMin: 25, breakMin: 5, nudge: true, nudgeAfterSec: 30 },
+  quotas: [],
+  calendar: { enabled: false, clientId: '', clientSecret: '', leadMin: 10, busyHolds: true }
 }
 
 export interface LiveStatus {
@@ -139,9 +241,22 @@ export interface FdbApi {
   /** Janelas de aviso pedem o aviso que devem mostrar. */
   getNotice(): Promise<Notice | null>
   noticeResult(id: string, result: NoticeResult): void
+  /** O app pediu para o aviso sair (com animação). */
+  onNoticeClose(cb: () => void): () => void
   testNotice(kind: NoticeKind, level?: NoticeLevel): void
   /** Janela do mascote: true = recebe clique; false = o clique passa para o que está embaixo. */
   setBuddyInteractive(on: boolean): void
+  knownApps(): Promise<KnownApp[]>
+  getFocus(): Promise<FocusState>
+  focusStart(): void
+  focusStop(): void
+  onFocus(cb: (s: FocusState) => void): () => void
+  getEvents(): Promise<CalendarEvent[]>
+  calendarStatus(): Promise<CalendarStatus>
+  calendarConnect(): Promise<CalendarStatus>
+  calendarDisconnect(): Promise<CalendarStatus>
+  calendarSync(): Promise<CalendarStatus>
+  onCalendar(cb: (s: { status: CalendarStatus; events: CalendarEvent[] }) => void): () => void
   getToday(): Promise<TodayData>
   getSettings(): Promise<Settings>
   setSettings(patch: Partial<Settings>): Promise<Settings>

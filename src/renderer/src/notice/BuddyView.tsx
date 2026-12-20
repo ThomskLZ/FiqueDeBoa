@@ -9,7 +9,7 @@ import { MascotView } from '../mascot/MascotView'
 import { useLook } from '../mascot/useLook'
 import type { MascotDefinition, MascotState } from '../mascot/types'
 import type { NoticeResult } from '../../../shared/types'
-import { useContent, useNotice } from './hooks'
+import { useCloseRequest, useContent, useNotice } from './hooks'
 
 /** Sem resposta (e sem o mouse em cima), ele vai embora sozinho. */
 const IGNORE_MS = 20_000
@@ -65,6 +65,13 @@ export function BuddyView() {
     setInteractive(false)
     setTimeout(() => api.noticeResult(notice.id, result), def.timing?.exit ?? 550)
   }
+
+  useCloseRequest(() => {
+    if (leaving.current) return
+    leaving.current = true
+    setPhase('leaving')
+    setState('exit')
+  })
 
   // Entrada → gesto do aviso.
   useEffect(() => {
@@ -149,7 +156,9 @@ export function BuddyView() {
         },
         { label: t('action.snooze'), onClick: () => leave('snooze') }
       ]
-    : [
+    : content.okOnly
+      ? [{ label: t('action.ok'), primary: true, onClick: () => leave('done') }]
+      : [
         {
           label: t('action.go'),
           primary: true,
@@ -174,13 +183,13 @@ export function BuddyView() {
   // Na regra 20-20-20, durante a contagem ele também olha para longe.
   const eyesAway = phase === 'counting' && notice.kind === 'eyes'
   const side = pos.x + def.size.w / 2 > window.innerWidth / 2 ? 'left' : 'right'
-  const showBubble = phase === 'ask' || phase === 'counting' || phase === 'done'
+  const showBubble = phase !== 'enter'
 
   return (
     <div className="fdb-buddy-layer">
       <div className="fdb-buddy" style={{ left: pos.x, top: pos.y, width: def.size.w, height: def.size.h }}>
         {showBubble && (
-          <div className={`fdb-buddy-bubble side-${side}`} {...hit}>
+          <div className={`fdb-buddy-bubble side-${side} ${phase === 'leaving' ? 'leaving' : ''}`} {...hit}>
             <ui.SpeechBubble actions={actions}>
               <b className="fdb-buddy-title">{title}</b>
               {body && <span className="fdb-buddy-body">{body}</span>}

@@ -375,6 +375,18 @@ button.fdb-badge { cursor: pointer; }
 .fdb-slider { display: flex; flex-direction: column; gap: 6px; padding: 6px 0; }
 .fdb-slider-top { display: flex; justify-content: space-between; }
 .fdb-slider input { width: 100%; accent-color: var(--fdb-accent); }
+.fdb-field { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.fdb-field input {
+  min-width: 0;
+  flex: 0 1 260px;
+  padding: 7px 10px;
+  border-radius: var(--fdb-radius-sm);
+  border: var(--fdb-border-w) solid var(--fdb-line);
+  background: var(--fdb-surface);
+  color: var(--fdb-ink);
+  font: inherit;
+}
+.fdb-field.type-time input { flex: 0 0 auto; }
 .fdb-select { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
 .fdb-select select {
   padding: 6px 10px;
