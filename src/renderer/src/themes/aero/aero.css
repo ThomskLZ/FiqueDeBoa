@@ -231,4 +231,10 @@ html[data-window='overlay'] .ae-overlay-main { transform: scale(clamp(1, calc(10
 .ae-bg.has-photo .ae-cloud,
 .ae-bg.has-photo .ae-hills,
 .ae-bg.has-photo .ae-stars { display: none; }
-.ae-bg.has-photo .ae-sun { mix-blend-mode: screen; opacity: 0.7; }
+.ae-bg.has-photo .ae-sun { display: none; }
+[data-theme='aero'] .fdb-nav {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.3));
+  backdrop-filter: blur(16px) saturate(1.4);
+  border-right: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.4);
+}

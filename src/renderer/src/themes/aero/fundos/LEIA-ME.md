@@ -9,3 +9,7 @@ O app escolhe sozinho pela hora. As bolhas e o brilho do sol continuam animados 
 
 Como o projeto é open source, use só imagens que você pode distribuir: feitas por você,
 geradas por IA na sua conta, ou de banco com licença livre (CC0). Anote a origem de cada uma aqui.
+
+## Origem
+
+- `dia.jpg`: enviada pelo autor do projeto (20/12/2026).
