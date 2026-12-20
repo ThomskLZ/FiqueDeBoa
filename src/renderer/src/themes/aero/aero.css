@@ -287,3 +287,115 @@ html[data-window='overlay'] .ae-overlay-main { transform: scale(clamp(1, calc(10
 [data-theme='aero'] .fdb-setting-desc,
 [data-theme='aero'] .fdb-section-desc,
 [data-theme='aero'] .fdb-break-desc { color: #2f6189; }
+
+/* ================= Vidro líquido + 3D brilhante (XP/7) ================= */
+/* Painel: vidro grosso com borda que refrata, brilho em "meia-lua" no topo (Windows 7) e reflexo na quina. */
+[data-theme='aero'] .fdb-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 0 0 2px rgba(120, 200, 255, 0.18),
+    inset 0 0 22px rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(0, 90, 170, 0.12),
+    0 2px 0 rgba(255, 255, 255, 0.4),
+    0 26px 50px -24px rgba(10, 60, 140, 0.6);
+}
+[data-theme='aero'] .fdb-panel::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 46%;
+  border-radius: 26px 26px 60% 60% / 26px 26px 34px 34px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.12));
+  pointer-events: none;
+}
+[data-theme='aero'] .fdb-panel::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -40%;
+  left: -20%;
+  width: 55%;
+  height: 120%;
+  transform: rotate(18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22) 45%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Barra de título de vidro com botões de gel (o fechar vermelho do 7) */
+[data-theme='aero'] .fdb-titlebar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(220, 240, 255, 0.45) 50%, rgba(160, 215, 250, 0.35) 51%, rgba(200, 235, 255, 0.5) 100%);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.9), 0 1px 0 rgba(0, 80, 160, 0.15);
+}
+[data-theme='aero'] .fdb-titlebar-buttons { gap: 4px; padding: 6px 8px; height: auto; }
+[data-theme='aero'] .fdb-titlebar-buttons button {
+  width: 40px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(40, 90, 140, 0.45);
+  background: linear-gradient(180deg, #ffffff 0%, #e6f2fb 45%, #c4dcef 50%, #dcedf9 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 50, 100, 0.2);
+  color: #1f4e74;
+}
+[data-theme='aero'] .fdb-titlebar-buttons button:hover { background: linear-gradient(180deg, #f4fbff 0%, #bfe6ff 45%, #7cc8f5 50%, #b6e4ff 100%); }
+[data-theme='aero'] .fdb-titlebar-buttons button.close {
+  width: 46px;
+  color: #fff;
+  border-color: rgba(120, 20, 10, 0.6);
+  background: linear-gradient(180deg, #f7b8a8 0%, #e2685a 45%, #c7341f 50%, #e0624d 100%);
+  filter: drop-shadow(0 0 0 transparent);
+}
+[data-theme='aero'] .fdb-titlebar-buttons button.close:hover { background: linear-gradient(180deg, #ffd0c4 0%, #f07a68 45%, #e03a22 50%, #ff7a5c 100%); box-shadow: inset 0 1px 0 #fff, 0 0 10px rgba(255, 80, 40, 0.6); }
+
+/* Botões: gel com brilho de vidro e luz por dentro ao passar o mouse */
+[data-theme='aero'] .fdb-btn { position: relative; overflow: hidden; }
+[data-theme='aero'] .fdb-btn:hover { filter: none; box-shadow: inset 0 1px 0 #fff, inset 0 0 12px rgba(110, 200, 255, 0.75), 0 0 14px rgba(80, 180, 255, 0.45); }
+[data-theme='aero'] .fdb-btn.primary:hover { box-shadow: inset 0 1px 0 #fff, inset 0 0 12px rgba(220, 255, 180, 0.9), 0 0 16px rgba(110, 220, 60, 0.55); }
+
+/* Barra de progresso verde do Windows 7, com o brilho que passa */
+[data-theme='aero'] .fdb-progress { position: relative; overflow: hidden; height: 14px; border-radius: 4px; border: 1px solid rgba(80, 120, 150, 0.5); background: linear-gradient(180deg, #e8e8e8, #f8f8f8 45%, #dadada 50%, #ececec); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15); }
+[data-theme='aero'] .fdb-progress-fill { position: relative; border-radius: 3px; background-color: #4fbf2c; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7); }
+[data-theme='aero'] .fdb-progress-fill:not([style*='background'])  { background: linear-gradient(180deg, #c8f7b2 0%, #6fd04a 45%, #3fae1f 50%, #74d653 100%); }
+/* Brilho de gel por cima de qualquer cor (a cor da categoria vem inline). */
+[data-theme='aero'] .fdb-progress-fill::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.25) 45%, rgba(0, 0, 0, 0.06) 50%, rgba(255, 255, 255, 0.2) 100%); }
+[data-theme='aero'] .fdb-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: ae-shine 2.8s ease-in-out infinite;
+}
+@keyframes ae-shine { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
+
+/* Navegação: itens viram bolhas de vidro; o ativo é uma pílula de gel azul */
+[data-theme='aero'] .fdb-nav-item svg { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9)); }
+[data-theme='aero'] .fdb-nav-item:hover { background: radial-gradient(ellipse at 50% 20%, rgba(255, 255, 255, 0.9), rgba(180, 230, 255, 0.35) 70%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 0 12px rgba(120, 200, 255, 0.5); }
+
+/* Números grandes com relevo de vidro */
+[data-theme='aero'] .fdb-big,
+[data-theme='aero'] .fdb-stat-num {
+  background: linear-gradient(180deg, #2a78b8 0%, #0b3756 55%, #06263d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9)) drop-shadow(0 4px 10px rgba(10, 80, 160, 0.25));
+  text-shadow: none;
+}
+[data-theme='aero'] .fdb-big small,
+[data-theme='aero'] .fdb-stat-num small { -webkit-text-fill-color: #3d7aa3; }
+
+/* Anel: tubo de vidro com gel azul */
+[data-theme='aero'] .fdb-ring-fill { stroke: url(#ae-gel); filter: drop-shadow(0 0 4px rgba(60, 170, 255, 0.7)); }
+[data-theme='aero'] .fdb-ring-center { background: radial-gradient(circle at 40% 25%, #fff, rgba(220, 242, 255, 0.85) 45%, rgba(160, 215, 250, 0.6)); box-shadow: inset 0 1px 0 #fff, inset 0 -6px 12px rgba(40, 140, 220, 0.25), 0 2px 6px rgba(10, 70, 130, 0.25); }
+
+/* Toggle e campos com mais volume */
+[data-theme='aero'] .fdb-toggle-knob { box-shadow: inset 0 1px 0 #fff, 0 2px 4px rgba(0, 60, 120, 0.4); }
+[data-theme='aero'] .fdb-select select:hover,
+[data-theme='aero'] .fdb-field input:hover { box-shadow: inset 0 1px 3px rgba(0, 60, 120, 0.2), 0 0 8px rgba(90, 190, 255, 0.5); }

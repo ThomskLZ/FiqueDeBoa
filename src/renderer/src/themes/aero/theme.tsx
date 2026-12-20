@@ -85,7 +85,21 @@ function Scene({ bubbles = 14 }: { bubbles?: number }) {
 }
 
 function Background() {
-  return <Scene />
+  return (
+    <>
+      <Scene />
+      {/* Gradiente de gel usado pelo anel (stroke: url(#ae-gel)). */}
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+        <defs>
+          <linearGradient id="ae-gel" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#9be4ff" />
+            <stop offset="0.5" stopColor="#1e9be0" />
+            <stop offset="1" stopColor="#0a6fc2" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </>
+  )
 }
 
 function ToastFrame({ icon = 'relogio', title, body, actions }: ToastFrameProps) {
