@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import * as db from './db'
 import { getSettings, loadSettings, settingsEvents, updateSettings } from './settings'
 import { getSessionMs, onLive, startTracker, stopTracker } from './tracker'
-import { breakNow, resetShortBreaks, startScheduler } from './scheduler'
+import { breakNow, resetShortBreaks, startScheduler, nextBreak } from './scheduler'
 import { registerNoticeIpc } from './notices'
 import { startDirector } from './director'
 import { focusStart, focusStop, getFocus, onFocus, setBreakReset, startFocus } from './focus'
@@ -176,6 +176,7 @@ function registerIpc(): void {
   ipcMain.on('notice:test', (_e, kind: NoticeKind, level?: NoticeLevel) => testNotice(kind, getSessionMs(), level))
   ipcMain.handle('apps:known', () => db.knownApps())
   ipcMain.handle('focus:get', () => getFocus())
+  ipcMain.on('break:now', () => breakNow())
   ipcMain.on('focus:start', () => focusStart())
   ipcMain.on('focus:stop', () => focusStop())
   ipcMain.handle('calendar:events', () => calendar.getEvents())
@@ -208,7 +209,7 @@ app.whenReady().then(() => {
     refreshTray()
     broadcast('settings', next)
   })
-  onLive((live) => broadcast('live', live))
+  onLive((live) => broadcast('live', { ...live, nextBreak: nextBreak() }))
   onFocus((f) => {
     broadcast('focus', f)
     refreshTray()

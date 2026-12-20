@@ -211,3 +211,30 @@
 .fdb-step-actions .fdb-field > span:first-child:empty { display: none; }
 .fdb-page .fdb-section + .fdb-section { margin-top: 0; }
 .fdb-step-actions .fdb-field input, .fdb-cal-fields .fdb-field input { width: 100%; min-width: 0; }
+
+/* ---------- Hoje (layout novo) ---------- */
+.fdb-today-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--fdb-gap); align-items: start; }
+.fdb-today-col { display: flex; flex-direction: column; gap: var(--fdb-gap); min-width: 0; }
+.fdb-kicker { font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fdb-ink-soft); }
+.fdb-now { position: relative; overflow: hidden; }
+.fdb-now-body { display: flex; gap: 20px; align-items: flex-start; justify-content: space-between; position: relative; z-index: 1; }
+.fdb-now-text { min-width: 0; }
+.fdb-big { display: block; font-family: var(--fdb-font-display); font-size: 76px; line-height: 1; letter-spacing: -0.045em; margin: 12px 0 10px; font-variant-numeric: tabular-nums; }
+.fdb-big small { font-size: 0.45em; letter-spacing: 0; color: var(--fdb-ink-soft); margin: 0 6px 0 2px; }
+.fdb-now-line { margin: 0; font-size: 14.5px; color: var(--fdb-ink-soft); line-height: 1.5; }
+.fdb-now-line b { color: var(--fdb-ink); font-weight: 600; }
+.fdb-now-actions { margin-top: 18px; flex-wrap: wrap; }
+.fdb-now-ring { flex-shrink: 0; }
+.fdb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--fdb-gap); }
+.fdb-statcard { padding: 16px 18px; }
+.fdb-stat-num { font-family: var(--fdb-font-display); font-size: 28px; letter-spacing: -0.03em; margin: 8px 0 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fdb-stat-num small { font-family: var(--fdb-font-body); font-size: 12.5px; letter-spacing: 0; color: var(--fdb-ink-soft); margin-left: 5px; }
+.fdb-statcard .fdb-progress { margin-top: 12px; }
+.fdb-catdot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--fdb-surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--fdb-ink) 18%, transparent); cursor: pointer; padding: 0; }
+.fdb-catdot:hover { transform: scale(1.3); }
+.fdb-more { border: none; background: none; color: var(--fdb-ink-soft); font: inherit; font-weight: 600; font-size: 13px; padding: 8px 0 0; cursor: pointer; }
+.fdb-more:hover { color: var(--fdb-ink); }
+@media (max-width: 980px) {
+  .fdb-today-grid { grid-template-columns: 1fr; }
+}
+.fdb-main { overflow-x: hidden; }

@@ -21,6 +21,7 @@ const api: FdbApi = {
   setBuddyInteractive: (on) => ipcRenderer.send('buddy:interactive', on),
   knownApps: () => ipcRenderer.invoke('apps:known'),
   getFocus: () => ipcRenderer.invoke('focus:get'),
+  breakNow: () => ipcRenderer.send('break:now'),
   focusStart: () => ipcRenderer.send('focus:start'),
   focusStop: () => ipcRenderer.send('focus:stop'),
   onFocus: (cb) => subscribe<FocusState>('focus', cb),

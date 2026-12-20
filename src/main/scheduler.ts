@@ -103,6 +103,18 @@ function tick(live: LiveStatus): void {
   }
 }
 
+/** A pausa que vence primeiro e quanto falta (para a tela Hoje). */
+export function nextBreak(): { kind: BreakKind; inMs: number } | null {
+  const rules = getSettings().breaks
+  let best: { kind: BreakKind; inMs: number } | null = null
+  for (const k of TIMED) {
+    if (!rules[k].enabled) continue
+    const inMs = isQueued(key(k)) ? 0 : Math.max(0, rules[k].everyMin * 60_000 - accum[k])
+    if (!best || inMs < best.inMs) best = { kind: k, inMs }
+  }
+  return best
+}
+
 export function startScheduler(): void {
   onLive(tick)
 }

@@ -153,7 +153,7 @@ export interface BuddySettings {
 export const DEFAULT_SETTINGS: Settings = {
   language: 'auto',
   breaks: DEFAULT_BREAKS,
-  themeId: 'neo-brutal',
+  themeId: 'papel',
   soundOn: true,
   volume: 0.6,
   afkThresholdSec: 180,
@@ -182,6 +182,8 @@ export interface LiveStatus {
   /** Jogo, tela cheia ou apresentação: segurar avisos. */
   busy: boolean
   trackingPaused: boolean
+  /** Próxima pausa (a que vence primeiro) e quanto falta. */
+  nextBreak?: { kind: BreakKind; inMs: number } | null
 }
 
 export interface AppUsage {
@@ -264,6 +266,8 @@ export interface FdbApi {
   setBuddyInteractive(on: boolean): void
   knownApps(): Promise<KnownApp[]>
   getFocus(): Promise<FocusState>
+  /** Abre a pausa longa agora (como no menu da bandeja). */
+  breakNow(): void
   focusStart(): void
   focusStop(): void
   onFocus(cb: (s: FocusState) => void): () => void

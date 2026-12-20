@@ -238,3 +238,52 @@ html[data-window='overlay'] .ae-overlay-main { transform: scale(clamp(1, calc(10
   border-right: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.4);
 }
+
+/* ================= Vidro vivo (layout novo) ================= */
+/* Painéis: vidro grosso, reflexo na borda de cima, cantos bem redondos. */
+[data-theme='aero'] .fdb-panel {
+  border-radius: 26px;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.32);
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.14) 45%, rgba(255, 255, 255, 0.08));
+  backdrop-filter: blur(28px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    inset 0 -12px 30px rgba(255, 255, 255, 0.08),
+    0 24px 50px -24px rgba(10, 60, 140, 0.55);
+}
+[data-theme='aero'] .fdb-panel.tone-warm { background-color: rgba(255, 255, 255, 0.32); }
+[data-theme='aero'] .fdb-nav {
+  margin: 10px 0 12px 10px;
+  border-radius: 24px;
+  border: none;
+  background-image: linear-gradient(170deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.2));
+  backdrop-filter: blur(30px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 20px 40px -20px rgba(10, 60, 140, 0.5);
+}
+[data-theme='aero'] .fdb-kicker { color: #255a80; }
+
+/* Cartão "agora": número enorme, gota de vidro no anel */
+[data-theme='aero'] .fdb-now { background-image: linear-gradient(150deg, rgba(255, 255, 255, 0.62), rgba(190, 235, 255, 0.22) 55%, rgba(120, 220, 140, 0.18)); }
+[data-theme='aero'] .fdb-big { font-weight: 600; font-size: 84px; letter-spacing: -0.05em; color: #0b3756; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8); }
+[data-theme='aero'] .fdb-big small { color: #3d7aa3; }
+[data-theme='aero'] .fdb-now-line { color: #255a80; }
+[data-theme='aero'] .fdb-now-line b { color: #0b3756; }
+[data-theme='aero'] .fdb-stat-num { font-weight: 600; color: #0b3756; }
+[data-theme='aero'] .fdb-statcard { background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.12)); }
+[data-theme='aero'] .fdb-progress { height: 10px; }
+[data-theme='aero'] .fdb-timeline-track { border-radius: 999px; }
+[data-theme='aero'] .fdb-timeline-seg { border-radius: 999px; }
+[data-theme='aero'] .fdb-catdot { border-color: rgba(255, 255, 255, 0.9); }
+[data-theme='aero'] .fdb-setting { border-top-color: rgba(255, 255, 255, 0.55); }
+[data-theme='aero'] .fdb-break { border-top-color: rgba(255, 255, 255, 0.55); }
+[data-theme='aero'] .fdb-break-icon { background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.3)); box-shadow: inset 0 1px 0 #fff, 0 4px 10px rgba(10, 70, 130, 0.15); border-radius: 14px; }
+[data-theme='aero'] .fdb-seg { background: rgba(255, 255, 255, 0.35); border-radius: 999px; box-shadow: inset 0 1px 3px rgba(0, 60, 120, 0.2); }
+[data-theme='aero'] .fdb-seg button { border-radius: 999px; color: #255a80; }
+[data-theme='aero'] .fdb-seg button.on { background: linear-gradient(180deg, #fff, #e3f2fb); color: #0b3756; box-shadow: inset 0 1px 0 #fff, 0 3px 8px rgba(10, 70, 130, 0.2); }
+[data-theme='aero'] .fdb-callout { background: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8); }
+[data-theme='aero'] .fdb-step.current { background: rgba(255, 255, 255, 0.35); }
+[data-theme='aero'] .fdb-setting-desc,
+[data-theme='aero'] .fdb-section-desc,
+[data-theme='aero'] .fdb-break-desc { color: #2f6189; }

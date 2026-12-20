@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>FiqueDeBoa · direções visuais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #1b1b1f; font-family: Inter, sans-serif; padding: 40px; display: flex; flex-direction: column; gap: 48px; align-items: center; }
+  .label { color: #aaa; font: 500 14px Inter; letter-spacing: .02em; width: 1120px; }
+  .label b { color: #fff; font-size: 20px; display: block; margin-bottom: 4px; letter-spacing: -.01em; }
+  .frame { width: 1120px; height: 640px; border-radius: 14px; overflow: hidden; position: relative; display: grid; grid-template-columns: 76px 1fr; }
+  .nav { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 0; }
+  .nav img { width: 34px; height: 34px; margin-bottom: 18px; }
+  .nav .it { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
+  .nav .it svg { width: 20px; height: 20px; }
+  .nav .sp { flex: 1; }
+  .main { padding: 30px 36px; display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: auto auto 1fr; gap: 16px; min-height: 0; }
+  .head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-end; }
+  .date { font-size: 13px; }
+  h1 { font-weight: 600; }
+  .card { padding: 22px; min-width: 0; }
+  .k { font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .btn { border: none; font: 600 13px Inter; padding: 10px 16px; border-radius: 10px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+  .apps { display: flex; flex-direction: column; gap: 13px; margin-top: 14px; }
+  .app { display: grid; grid-template-columns: 26px 1fr 58px; gap: 10px; align-items: center; font-size: 13.5px; }
+  .app i { width: 26px; height: 26px; border-radius: 7px; display: block; }
+  .bar { height: 5px; border-radius: 3px; margin-top: 6px; }
+  .tl { position: relative; height: 34px; border-radius: 9px; overflow: hidden; margin-top: 14px; }
+  .tl span { position: absolute; top: 0; bottom: 0; }
+  .ticks { display: flex; justify-content: space-between; font-size: 11px; margin-top: 8px; }
+  .ev { display: grid; grid-template-columns: 56px 1fr; gap: 12px; padding: 12px 0; font-size: 14px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .app em { text-align: right; }
+  .stats, .tlc { align-self: start; }
+  .main { grid-template-rows: auto auto auto 1fr; }
+  .side { grid-row: 2 / span 3; grid-column: 2; align-self: stretch; }
+  .hero, .stats, .tlc { grid-column: 1; }
+  .stat { white-space: nowrap; }
+
+  /* =============== A · NOITE =============== */
+  .a { background: #0b0c10; color: #e8e9ee; font-family: Inter; }
+  .a::before { content: ''; position: absolute; width: 760px; height: 520px; left: 180px; top: -260px; background: radial-gradient(closest-side, rgba(124, 92, 255, .32), rgba(56, 189, 248, .12) 55%, transparent); filter: blur(20px); pointer-events: none; }
+  .a .nav { border-right: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.015); }
+  .a .nav .it { color: #6b6f7d; }
+  .a .nav .it.on { color: #fff; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+  .a .date { color: #6b6f7d; }
+  .a h1 { font-family: 'Inter Tight'; font-size: 30px; letter-spacing: -.03em; margin-top: 4px; }
+  .a .card { background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.07); border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+  .a .k { color: #6b6f7d; }
+  .a .hero { grid-row: span 1; position: relative; overflow: hidden; }
+  .a .big { font-family: 'Inter Tight'; font-weight: 300; font-size: 76px; letter-spacing: -.05em; line-height: 1; margin: 14px 0 6px; }
+  .a .big small { font-size: 34px; color: #6b6f7d; margin: 0 6px 0 2px; }
+  .a .sub { color: #9a9eab; font-size: 14.5px; }
+  .a .sub b { color: #e8e9ee; font-weight: 500; }
+  .a .pill { font: 500 12px 'Geist Mono'; color: #a5b4fc; background: rgba(129,140,248,.1); border: 1px solid rgba(129,140,248,.2); padding: 4px 9px; border-radius: 99px; }
+  .a .btn.p { background: #f2f2f5; color: #0b0c10; }
+  .a .btn.s { background: rgba(255,255,255,.06); color: #c9cbd3; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+  .a .ring { position: absolute; right: 22px; top: 22px; }
+  .a .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 0; }
+  .a .stats > div { padding: 18px 22px; }
+  .a .stats > div + div { border-left: 1px solid rgba(255,255,255,.06); }
+  .a .stat { font-family: 'Inter Tight'; font-size: 26px; font-weight: 500; letter-spacing: -.03em; margin-top: 8px; }
+  .a .stat small { color: #6b6f7d; font-size: 13px; font-weight: 400; letter-spacing: 0; margin-left: 4px; }
+  .a .tl { background: rgba(255,255,255,.04); }
+  .a .ticks { color: #555a68; font-family: 'Geist Mono'; }
+  .a .app .bar { background: rgba(255,255,255,.05); }
+  .a .app em { font-style: normal; color: #9a9eab; font-family: 'Geist Mono'; font-size: 12.5px; }
+  .a .ev { border-top: 1px solid rgba(255,255,255,.06); }
+  .a .ev .t { font-family: 'Geist Mono'; color: #6b6f7d; font-size: 12.5px; padding-top: 2px; }
+  .a .ev small { color: #6b6f7d; display: block; font-size: 12.5px; margin-top: 2px; }
+
+  /* =============== B · PAPEL =============== */
+  .b { background: #f6f3ee; color: #26231f; }
+  .b .nav { background: #efebe4; }
+  .b .nav .it { color: #a39b8f; }
+  .b .nav .it.on { color: #26231f; background: #fff; box-shadow: 0 1px 2px rgba(60,40,20,.08), 0 4px 12px rgba(60,40,20,.06); }
+  .b .date { color: #a39b8f; }
+  .b h1 { font-family: 'Instrument Serif'; font-weight: 400; font-size: 46px; letter-spacing: -.01em; line-height: 1; margin-top: 6px; }
+  .b h1 em { color: #c2643a; }
+  .b .card { background: #fffdfa; border-radius: 20px; box-shadow: 0 1px 1px rgba(60,40,20,.04), 0 2px 6px rgba(60,40,20,.04), 0 12px 32px -8px rgba(60,40,20,.08); }
+  .b .k { color: #a39b8f; letter-spacing: .06em; font-size: 11.5px; }
+  .b .big { font-family: 'Instrument Serif'; font-size: 92px; line-height: .9; margin: 16px 0 10px; letter-spacing: -.02em; }
+  .b .big small { font-size: 46px; color: #a39b8f; margin: 0 6px 0 2px; }
+  .b .sub { color: #776f64; font-size: 15px; line-height: 1.5; }
+  .b .sub b { color: #26231f; font-weight: 600; }
+  .b .pill { font-size: 12px; font-weight: 600; color: #3f7a5a; background: #e5f0e8; padding: 5px 10px; border-radius: 99px; }
+  .b .btn.p { background: #26231f; color: #fffdfa; border-radius: 99px; padding: 11px 18px; }
+  .b .btn.s { background: transparent; color: #26231f; box-shadow: inset 0 0 0 1px #e2dcd2; border-radius: 99px; padding: 11px 18px; }
+  .b .hero { position: relative; overflow: hidden; }
+  .b .hero::after { content: ''; position: absolute; right: -60px; bottom: -80px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f4c89c, #e8895a 60%, #c2643a); opacity: .9; }
+  .b .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: none; box-shadow: none; padding: 0; }
+  .b .stats > div { background: #fffdfa; border-radius: 18px; padding: 16px 18px; box-shadow: 0 1px 1px rgba(60,40,20,.04), 0 8px 24px -10px rgba(60,40,20,.10); }
+  .b .stat { font-family: 'Instrument Serif'; font-size: 36px; line-height: 1; margin-top: 10px; }
+  .b .stat small { font-family: Inter; color: #a39b8f; font-size: 12.5px; margin-left: 4px; }
+  .b .tl { background: #f1ece4; border-radius: 99px; height: 26px; }
+  .b .ticks { color: #b5ada1; }
+  .b .app .bar { background: #f1ece4; }
+  .b .app em { font-style: normal; color: #776f64; font-size: 13px; }
+  .b .ev { border-top: 1px solid #f0eae1; }
+  .b .ev .t { color: #a39b8f; font-size: 13px; padding-top: 1px; }
+  .b .ev small { color: #a39b8f; display: block; font-size: 12.5px; margin-top: 2px; }
+  .b h3 { font-family: 'Instrument Serif'; font-weight: 400; font-size: 24px; }
+
+  /* =============== C · VIDRO =============== */
+  .c { color: #fff; background: #3b5bdb; }
+  .c::before { content: ''; position: absolute; inset: 0; background:
+      radial-gradient(40% 55% at 12% 18%, #ff9ad5 0%, transparent 70%),
+      radial-gradient(45% 60% at 88% 12%, #7cf0ff 0%, transparent 70%),
+      radial-gradient(55% 70% at 70% 95%, #8b5cf6 0%, transparent 70%),
+      radial-gradient(50% 60% at 20% 95%, #22d3ee 0%, transparent 70%),
+      linear-gradient(135deg, #4f46e5, #2563eb); }
+  .c > * { position: relative; }
+  .c .nav { margin: 12px 0 12px 12px; border-radius: 22px; background: rgba(255,255,255,.14); backdrop-filter: blur(30px) saturate(1.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.18), 0 20px 40px -20px rgba(20,10,80,.5); }
+  .c .nav .it { color: rgba(255,255,255,.72); }
+  .c .nav .it.on { color: #fff; background: rgba(255,255,255,.25); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+  .c .date { color: rgba(255,255,255,.75); }
+  .c h1 { font-family: 'Inter Tight'; font-size: 34px; letter-spacing: -.03em; margin-top: 4px; text-shadow: 0 2px 20px rgba(40,20,120,.25); }
+  .c .card { border-radius: 26px; background: linear-gradient(160deg, rgba(255,255,255,.30), rgba(255,255,255,.10)); backdrop-filter: blur(28px) saturate(1.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 0 0 1px rgba(255,255,255,.22), inset 0 -10px 30px rgba(255,255,255,.06), 0 24px 50px -24px rgba(30,15,110,.55); }
+  .c .k { color: rgba(255,255,255,.72); }
+  .c .big { font-family: 'Inter Tight'; font-weight: 600; font-size: 80px; letter-spacing: -.05em; line-height: 1; margin: 12px 0 8px; text-shadow: 0 4px 30px rgba(40,20,120,.25); }
+  .c .big small { font-size: 36px; opacity: .7; margin: 0 6px 0 2px; }
+  .c .sub { color: rgba(255,255,255,.85); font-size: 15px; }
+  .c .sub b { color: #fff; }
+  .c .pill { font-size: 12px; font-weight: 600; background: rgba(255,255,255,.22); padding: 5px 10px; border-radius: 99px; box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
+  .c .btn { border-radius: 99px; padding: 11px 18px; }
+  .c .btn.p { background: #fff; color: #3b2bbd; box-shadow: 0 8px 20px -8px rgba(30,15,110,.6); }
+  .c .btn.s { background: rgba(255,255,255,.18); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.2); }
+  .c .ring { position: absolute; right: 22px; top: 22px; }
+  .c .hero { position: relative; }
+  .c .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; background: none; box-shadow: none; backdrop-filter: none; padding: 0; }
+  .c .stats > div { border-radius: 22px; padding: 16px 18px; background: linear-gradient(160deg, rgba(255,255,255,.28), rgba(255,255,255,.10)); backdrop-filter: blur(24px); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 1px rgba(255,255,255,.2); }
+  .c .stat { font-family: 'Inter Tight'; font-size: 28px; font-weight: 600; letter-spacing: -.03em; margin-top: 8px; }
+  .c .stat small { font-size: 12.5px; opacity: .7; font-weight: 500; margin-left: 4px; letter-spacing: 0; }
+  .c .tl { background: rgba(255,255,255,.15); border-radius: 99px; box-shadow: inset 0 1px 3px rgba(20,10,80,.2); }
+  .c .tl span { border-radius: 99px; }
+  .c .ticks { color: rgba(255,255,255,.65); }
+  .c .app .bar { background: rgba(255,255,255,.15); }
+  .c .app em { font-style: normal; color: rgba(255,255,255,.8); font-size: 13px; }
+  .c .ev { border-top: 1px solid rgba(255,255,255,.18); }
+  .c .ev .t { color: rgba(255,255,255,.7); font-size: 13px; }
+  .c .ev small { color: rgba(255,255,255,.7); display: block; font-size: 12.5px; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<template id="nav">
+  <nav class="nav">
+    <img src="../build/icon-src.png" alt="">
+    <div class="it on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div>
+    <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+    <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+    <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20 2 2 0 0 0 2-2c0-1.1.9-2 2-2h2a4 4 0 0 0 4-4c0-5.5-4.5-10-10-10z"/></svg></div>
+    <div class="sp"></div>
+    <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+  </nav>
+</template>
+
+<!-- ======================= A ======================= -->
+<div class="label"><b>A · Noite</b>Escuro, preciso e silencioso. Linhas finas em vez de sombras, números grandes e leves, um brilho de cor só onde importa. Referências: Linear, Raycast, Opal.</div>
+<div class="frame a" data-nav>
+  <main class="main">
+    <div class="head">
+      <div><div class="date">Domingo, 20 de dezembro</div><h1>Boa tarde. Tá indo bem.</h1></div>
+      <span class="pill">● rastreando VS Code</span>
+    </div>
+    <section class="card hero">
+      <div class="k">Sessão contínua</div>
+      <div class="big num">1<small>h</small>18<small>m</small></div>
+      <p class="sub">Próxima pausa <b>20-20-20 em 12 min</b>. Depois, micro-pausa às 15:40.</p>
+      <div class="row" style="margin-top:20px"><button class="btn p">Fazer uma pausa agora</button><button class="btn s">Silenciar 1 h</button></div>
+      <svg class="ring" width="96" height="96" viewBox="0 0 96 96"><defs><linearGradient id="ga" x1="0" x2="1"><stop offset="0" stop-color="#8b7bff"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="6"/><circle cx="48" cy="48" r="40" fill="none" stroke="url(#ga)" stroke-width="6" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="100" transform="rotate(-90 48 48)"/><text x="48" y="53" text-anchor="middle" fill="#e8e9ee" font-family="Inter Tight" font-size="17" font-weight="500">60%</text></svg>
+    </section>
+    <section class="card side">
+      <div class="row" style="justify-content:space-between"><div class="k">Apps de hoje</div><div class="k" style="text-transform:none;letter-spacing:0">5h 42m</div></div>
+      <div class="apps">
+        <div class="app"><i style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)"></i><div>VS Code<div class="bar"><div style="width:100%;height:100%;border-radius:3px;background:#818cf8"></div></div></div><em>2h 10m</em></div>
+        <div class="app"><i style="background:linear-gradient(135deg,#f472b6,#a855f7)"></i><div>Figma<div class="bar"><div style="width:66%;height:100%;border-radius:3px;background:#818cf8"></div></div></div><em>1h 25m</em></div>
+        <div class="app"><i style="background:linear-gradient(135deg,#fbbf24,#ef4444)"></i><div>Chrome<div class="bar"><div style="width:45%;height:100%;border-radius:3px;background:#6b6f7d"></div></div></div><em>58m</em></div>
+        <div class="app"><i style="background:linear-gradient(135deg,#818cf8,#6366f1)"></i><div>Discord<div class="bar"><div style="width:32%;height:100%;border-radius:3px;background:#f87171"></div></div></div><em>41m</em></div>
+        <div class="app"><i style="background:linear-gradient(135deg,#4ade80,#16a34a)"></i><div>Spotify<div class="bar"><div style="width:22%;height:100%;border-radius:3px;background:#6b6f7d"></div></div></div><em>28m</em></div>
+      </div>
+      <div class="k" style="margin-top:26px">Agora e a seguir</div>
+      <div style="margin-top:6px">
+        <div class="ev"><span class="t">19:30</span><div>Call com o cliente<small>Google Agenda · em 3h 50m</small></div></div>
+        <div class="ev"><span class="t">23:30</span><div>Hora de dormir<small>aviso 30 min antes</small></div></div>
+      </div>
+    </section>
+    <section class="card stats">
+      <div><div class="k">Tela hoje</div><div class="stat num">5h 42m<small>de 8h</small></div></div>
+      <div><div class="k">Começou</div><div class="stat num">09:00</div></div>
+      <div><div class="k">Pausas</div><div class="stat num">6<small>de 9</small></div></div>
+    </section>
+    <section class="card tlc">
+      <div class="k">Seu dia</div>
+      <div class="tl">
+        <span style="left:12%;width:9%;background:#818cf8"></span><span style="left:22%;width:12%;background:#818cf8"></span>
+        <span style="left:35%;width:4%;background:#f87171"></span><span style="left:40%;width:11%;background:#818cf8"></span>
+        <span style="left:52%;width:3%;background:#3a3d48"></span><span style="left:56%;width:6%;background:#818cf8"></span>
+      </div>
+      <div class="ticks"><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>00</span></div>
+    </section>
+  </main>
+</div>
+
+<!-- ======================= B ======================= -->
+<div class="label"><b>B · Papel</b>Claro, quente e editorial. Muito respiro, sombras em camadas bem suaves, título em serifa e um sol de cor quente. Parece objeto, não planilha. Referências: Things 3, Apple Saúde, revistas.</div>
+<div class="frame b" data-nav>
+  <main class="main">
+    <div class="head">
+      <div><div class="date">Domingo, 20 de dezembro</div><h1>Boa tarde. <em>Tá indo bem.</em></h1></div>
+      <span class="pill">● rastreando VS Code</span>
+    </div>
+    <section class="card hero">
+      <div class="k">Sessão contínua</div>
+      <div class="big num">1<small>h</small>18<small>m</small></div>
+      <p class="sub" style="max-width:330px;position:relative;z-index:1">Próxima pausa <b>20-20-20 em 12 min</b>. Depois, micro-pausa às 15:40.</p>
+      <div class="row" style="margin-top:20px;position:relative;z-index:1"><button class="btn p">Fazer uma pausa agora</button><button class="btn s">Silenciar 1 h</button></div>
+    </section>
+    <section class="card side">
+      <div class="row" style="justify-content:space-between"><h3>Apps de hoje</h3><span style="color:#a39b8f;font-size:13px">5h 42m</span></div>
+      <div class="apps">
+        <div class="app"><i style="background:#5b7fbf"></i><div>VS Code<div class="bar"><div style="width:100%;height:100%;border-radius:3px;background:#3f7a5a"></div></div></div><em>2h 10m</em></div>
+        <div class="app"><i style="background:#d98bb0"></i><div>Figma<div class="bar"><div style="width:66%;height:100%;border-radius:3px;background:#3f7a5a"></div></div></div><em>1h 25m</em></div>
+        <div class="app"><i style="background:#e0b356"></i><div>Chrome<div class="bar"><div style="width:45%;height:100%;border-radius:3px;background:#c9bfae"></div></div></div><em>58m</em></div>
+        <div class="app"><i style="background:#8b8fd9"></i><div>Discord<div class="bar"><div style="width:32%;height:100%;border-radius:3px;background:#c2643a"></div></div></div><em>41m</em></div>
+        <div class="app"><i style="background:#6cb38a"></i><div>Spotify<div class="bar"><div style="width:22%;height:100%;border-radius:3px;background:#c9bfae"></div></div></div><em>28m</em></div>
+      </div>
+      <h3 style="margin-top:24px">Agora e a seguir</h3>
+      <div style="margin-top:6px">
+        <div class="ev"><span class="t">19:30</span><div>Call com o cliente<small>Google Agenda · em 3h 50m</small></div></div>
+        <div class="ev"><span class="t">23:30</span><div>Hora de dormir<small>aviso 30 min antes</small></div></div>
+      </div>
+    </section>
+    <section class="card stats">
+      <div><div class="k">Tela hoje</div><div class="stat num">5h 42<small>de 8h</small></div></div>
+      <div><div class="k">Começou</div><div class="stat num">9:00</div></div>
+      <div><div class="k">Pausas</div><div class="stat num">6<small>de 9</small></div></div>
+    </section>
+    <section class="card tlc">
+      <div class="k">Seu dia</div>
+      <div class="tl">
+        <span style="left:12%;width:9%;background:#3f7a5a"></span><span style="left:22%;width:12%;background:#3f7a5a"></span>
+        <span style="left:35%;width:4%;background:#c2643a"></span><span style="left:40%;width:11%;background:#3f7a5a"></span>
+        <span style="left:52%;width:3%;background:#d9cfbf"></span><span style="left:56%;width:6%;background:#3f7a5a"></span>
+      </div>
+      <div class="ticks"><span>6h</span><span>9h</span><span>12h</span><span>15h</span><span>18h</span><span>21h</span><span>0h</span></div>
+    </section>
+  </main>
+</div>
+
+<!-- ======================= C ======================= -->
+<div class="label"><b>C · Vidro vivo</b>Colorido e luminoso. Fundo de cor que se mexe devagar, painéis de vidro com reflexo na borda, tudo bem arredondado. O Frutiger Aero que cresceu. Referências: visionOS, Liquid Glass da Apple, Arc.</div>
+<div class="frame c" data-nav>
+  <main class="main">
+    <div class="head">
+      <div><div class="date">Domingo, 20 de dezembro</div><h1>Boa tarde. Tá indo bem.</h1></div>
+      <span class="pill">● rastreando VS Code</span>
+    </div>
+    <section class="card hero">
+      <div class="k">Sessão contínua</div>
+      <div class="big num">1<small>h</small>18<small>m</small></div>
+      <p class="sub">Próxima pausa <b>20-20-20 em 12 min</b>. Depois, micro-pausa às 15:40.</p>
+      <div class="row" style="margin-top:20px"><button class="btn p">Fazer uma pausa agora</button><button class="btn s">Silenciar 1 h</button></div>
+      <svg class="ring" width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="8"/><circle cx="48" cy="48" r="40" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="100" transform="rotate(-90 48 48)"/><text x="48" y="54" text-anchor="middle" fill="#fff" font-family="Inter Tight" font-size="18" font-weight="600">60%</text></svg>
+    </section>
+    <section class="card side">
+      <div class="row" style="justify-content:space-between"><div class="k">Apps de hoje</div><div class="k" style="text-transform:none;letter-spacing:0">5h 42m</div></div>
+      <div class="apps">
+        <div class="app"><i style="background:linear-gradient(135deg,#60a5fa,#1d4ed8);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)"></i><div>VS Code<div class="bar"><div style="width:100%;height:100%;border-radius:3px;background:#fff"></div></div></div><em>2h 10m</em></div>
+        <div class="app"><i style="background:linear-gradient(135deg,#f9a8d4,#a855f7);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)"></i><div>Figma<div class="bar"><div style="width:66%;height:100%;border-radius:3px;background:#fff"></div></div></div><em>1h 25m</em></div>
+        <div class="app"><i style="background:linear-gradient(135deg,#fde68a,#f97316);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)"></i><div>Chrome<div class="bar"><div style="width:45%;height:100%;border-radius:3px;background:rgba(255,255,255,.6)"></div></div></div><em>58m</em></div>
+        <div class="app"><i style="background:linear-gradient(135deg,#a5b4fc,#6366f1);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)"></i><div>Discord<div class="bar"><div style="width:32%;height:100%;border-radius:3px;background:#ffb4c8"></div></div></div><em>41m</em></div>
+        <div class="app"><i style="background:linear-gradient(135deg,#86efac,#16a34a);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)"></i><div>Spotify<div class="bar"><div style="width:22%;height:100%;border-radius:3px;background:rgba(255,255,255,.6)"></div></div></div><em>28m</em></div>
+      </div>
+      <div class="k" style="margin-top:26px">Agora e a seguir</div>
+      <div style="margin-top:6px">
+        <div class="ev"><span class="t">19:30</span><div>Call com o cliente<small>Google Agenda · em 3h 50m</small></div></div>
+        <div class="ev"><span class="t">23:30</span><div>Hora de dormir<small>aviso 30 min antes</small></div></div>
+      </div>
+    </section>
+    <section class="card stats">
+      <div><div class="k">Tela hoje</div><div class="stat num">5h 42m<small>de 8h</small></div></div>
+      <div><div class="k">Começou</div><div class="stat num">09:00</div></div>
+      <div><div class="k">Pausas</div><div class="stat num">6<small>de 9</small></div></div>
+    </section>
+    <section class="card tlc">
+      <div class="k">Seu dia</div>
+      <div class="tl">
+        <span style="left:12%;width:9%;background:#fff"></span><span style="left:22%;width:12%;background:#fff"></span>
+        <span style="left:35%;width:4%;background:#ffb4c8"></span><span style="left:40%;width:11%;background:#fff"></span>
+        <span style="left:52%;width:3%;background:rgba(255,255,255,.35)"></span><span style="left:56%;width:6%;background:#fff"></span>
+      </div>
+      <div class="ticks"><span>6h</span><span>9h</span><span>12h</span><span>15h</span><span>18h</span><span>21h</span><span>0h</span></div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const tpl = document.getElementById('nav')
+  document.querySelectorAll('[data-nav]').forEach((f) => f.prepend(tpl.content.cloneNode(true)))
+</script>
+</body>
+</html>

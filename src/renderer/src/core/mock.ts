@@ -69,7 +69,8 @@ export function mockLive(): LiveStatus {
     idleSec: 2,
     sessionMs: 78 * 60_000,
     busy: false,
-    trackingPaused: false
+    trackingPaused: false,
+    nextBreak: { kind: 'eyes', inMs: 12 * 60_000 }
   }
 }
 
@@ -105,6 +106,7 @@ export function createMockApi(): FdbApi {
   return {
     knownApps: async () => MOCK_APPS.map((a) => ({ exe: a.exe, name: a.name, icon: a.icon, category: a.category })),
     getFocus: async () => focus,
+    breakNow: () => {},
     focusStart: () => {
       const now = Date.now()
       setFocus({ phase: 'focus', startedAt: now, endsAt: now + settings.focus.focusMin * 60_000, cycle: 0 })

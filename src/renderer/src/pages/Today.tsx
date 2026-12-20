@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { buildAgenda } from '../core/agenda'
 import { useTheme } from '../theme/ThemeProvider'
 import { useLive, useNow, useToday } from '../core/hooks'
@@ -6,8 +6,8 @@ import { api, useStore } from '../core/store'
 import { mockEvents } from '../core/mock'
 import { firstCopy } from '../core/copy'
 import { fmtClock, fmtDate, fmtDuration, greetingKey } from '../core/format'
-import { useT } from '../i18n'
-import type { Category } from '../../../shared/types'
+import { useT, type MessageKey } from '../i18n'
+import type { BreakKind, Category } from '../../../shared/types'
 import type { Tone } from '../theme/types'
 
 const CAT_TONE: Record<Category, Tone> = { produtivo: 'fresh', neutro: 'calm', distracao: 'accent' }
@@ -115,6 +115,70 @@ function NextCard() {
   )
 }
 
+/** "1h 18m" com as letras menores: o número é o protagonista. */
+function BigDuration({ ms }: { ms: number }) {
+  const m = Math.floor(ms / 60_000)
+  const h = Math.floor(m / 60)
+  return (
+    <span className="fdb-big">
+      {h > 0 && (
+        <>
+          {h}
+          <small>h</small>
+        </>
+      )}
+      {h > 0 ? String(m % 60).padStart(2, '0') : m}
+      <small>m</small>
+    </span>
+  )
+}
+
+const BREAK_NAME: Record<BreakKind, MessageKey> = { eyes: 'notice.eyes', micro: 'notice.micro', long: 'notice.long', continuous: 'notice.continuous' }
+
+function NowCard({ sessionMs }: { sessionMs: number }) {
+  const { ui } = useTheme()
+  const t = useT()
+  const live = useLive()
+  const settings = useStore((s) => s.settings)
+  const update = useStore((s) => s.updateSettings)
+  const muted = settings.mutedUntil > Date.now()
+  const nb = live?.nextBreak
+  const every = nb ? settings.breaks[nb.kind].everyMin * 60_000 : 1
+  const mins = nb ? Math.ceil(nb.inMs / 60_000) : 0
+  let line: ReactNode = t('today.noBreaks')
+  if (muted) line = t('today.mutedLine')
+  else if (nb && nb.inMs <= 0) line = <>{t('today.breakDue')} <b>{t(BREAK_NAME[nb.kind])}</b></>
+  else if (nb) line = <>{t('today.nextBreakIs')} <b>{t('today.nextBreakIn', { nome: t(BREAK_NAME[nb.kind]), min: mins })}</b></>
+
+  return (
+    <ui.Panel className="fdb-now" tone="warm">
+      <div className="fdb-now-body">
+        <div className="fdb-now-text">
+          <div className="fdb-kicker">{t('today.session')}</div>
+          <BigDuration ms={sessionMs} />
+          <p className="fdb-now-line">{line}</p>
+          <div className="fdb-row fdb-now-actions">
+            <ui.Button variant="primary" icon="pausa" onClick={() => api.breakNow()}>
+              {t('today.breakNow')}
+            </ui.Button>
+            <ui.Button icon={muted ? 'som' : 'mudo'} onClick={() => void update({ mutedUntil: muted ? 0 : Date.now() + 3_600_000 })}>
+              {muted ? t('breaks.unmute') : t('breaks.mute1h')}
+            </ui.Button>
+          </div>
+        </div>
+        {nb && !muted && (
+          <div className="fdb-now-ring">
+            <ui.Ring value={1 - nb.inMs / every} size={112} tone="accent">
+              <b className="fdb-ring-pct">{nb.inMs <= 0 ? '!' : `${mins}′`}</b>
+              <span className="fdb-ring-sub">{t('today.untilBreak')}</span>
+            </ui.Ring>
+          </div>
+        )}
+      </div>
+    </ui.Panel>
+  )
+}
+
 export function TodayPage() {
   const { ui, copy, locale } = useTheme()
   const t = useT()
@@ -122,17 +186,18 @@ export function TodayPage() {
   const now = useNow(30_000)
   const mock = useStore((s) => s.mock)
   const [catOverride, setCatOverride] = useState<Record<string, Category>>({})
+  const [allApps, setAllApps] = useState(false)
 
   if (!today) return null
-  const { Panel, Stat, Ring, Timeline, BarRow, Badge, Icon } = ui
+  const { Panel, Timeline, BarRow, Icon } = ui
 
   const pct = today.goalMs ? today.totalActiveMs / today.goalMs : 0
   const firstActive = today.timeline.find((s) => s.category !== 'afk')?.start
   const maxApp = today.apps[0]?.ms || 1
   const from = firstActive && firstActive < today.dayStart + 6 * 3_600_000 ? today.dayStart : today.dayStart + 6 * 3_600_000
   const to = today.dayStart + 24 * 3_600_000
-  const longSession = today.sessionMs > 90 * 60_000
   const n = today.apps.length
+  const shown = allApps ? today.apps.slice(0, 30) : today.apps.slice(0, 6)
 
   const cycle = (exe: string, cat: Category): void => {
     const next = NEXT_CAT[cat]
@@ -141,7 +206,7 @@ export function TodayPage() {
   }
 
   return (
-    <div className="fdb-page">
+    <div className="fdb-page fdb-today">
       <header className="fdb-hero">
         <div>
           <div className="fdb-hero-date">{fmtDate(now, locale)}</div>
@@ -150,81 +215,85 @@ export function TodayPage() {
         <LiveChip />
       </header>
 
-      <div className="fdb-grid fdb-today-top">
-        <Panel tone="warm" className="fdb-today-total">
-          <div className="fdb-today-total-inner">
-            <Ring value={pct} size={136} tone="accent">
-              <b className="fdb-ring-pct">{Math.round(pct * 100)}%</b>
-              <span className="fdb-ring-sub">{t('today.ofGoal')}</span>
-            </Ring>
-            <Stat
-              label={t('today.screenTime')}
-              icon="relogio"
-              value={fmtDuration(today.totalActiveMs)}
-              hint={t('today.goal', { tempo: fmtDuration(today.goalMs) })}
-            />
+      <div className="fdb-today-grid">
+        <div className="fdb-today-col">
+          <NowCard sessionMs={today.sessionMs} />
+
+          <div className="fdb-stats">
+            <Panel className="fdb-statcard">
+              <div className="fdb-kicker">{t('today.screenTime')}</div>
+              <div className="fdb-stat-num">
+                {fmtDuration(today.totalActiveMs)}
+                <small>{t('today.ofGoalShort', { meta: fmtDuration(today.goalMs) })}</small>
+              </div>
+              <ui.Progress value={pct} />
+            </Panel>
+            <Panel className="fdb-statcard">
+              <div className="fdb-kicker">{t('today.dayStarted')}</div>
+              <div className="fdb-stat-num">{firstActive ? fmtClock(firstActive, locale) : '—'}</div>
+            </Panel>
+            <Panel className="fdb-statcard">
+              <div className="fdb-kicker">{t('today.appsUsed')}</div>
+              <div className="fdb-stat-num">{n}</div>
+            </Panel>
           </div>
-        </Panel>
-        <Panel tone={longSession ? 'pop' : 'fresh'}>
-          <Stat
-            label={t('today.session')}
-            icon="sessao"
-            value={fmtDuration(today.sessionMs)}
-            hint={longSession ? t('today.sessionLong') : t('today.sessionHint')}
-          />
-        </Panel>
-        <Panel tone="cool">
-          <Stat
-            label={t('today.dayStarted')}
-            icon="sol"
-            value={firstActive ? fmtClock(firstActive, locale) : '—'}
-            hint={t(n === 1 ? 'today.appsOne' : 'today.appsMany', { n })}
-          />
-        </Panel>
-      </div>
 
-      <div className="fdb-grid fdb-two">
-        <FocusCard />
-        <NextCard />
-      </div>
+          <Panel title={t('today.timeline')} icon="relogio">
+            <Timeline segments={today.timeline} from={from} to={to} now={Date.now()} />
+            <div className="fdb-legend">
+              {(['produtivo', 'neutro', 'distracao'] as Category[]).map((c) => (
+                <span key={c}>
+                  <i style={{ background: `var(--fdb-cat-${c})` }} />
+                  {t(`cat.${c}`)}
+                </span>
+              ))}
+              <span>
+                <i style={{ background: 'var(--fdb-surface-2)' }} />
+                {t('cat.afk')}
+              </span>
+            </div>
+          </Panel>
 
-      <Panel title={t('today.timeline')} icon="relogio">
-        <Timeline segments={today.timeline} from={from} to={to} now={Date.now()} />
-        <div className="fdb-legend">
-          {(['produtivo', 'neutro', 'distracao'] as Category[]).map((c) => (
-            <span key={c}>
-              <i style={{ background: `var(--fdb-cat-${c})` }} />
-              {t(`cat.${c}`)}
-            </span>
-          ))}
-          <span>
-            <i style={{ background: 'var(--fdb-surface-2)' }} />
-            {t('cat.afk')}
-          </span>
+          <FocusCard />
         </div>
-      </Panel>
 
-      <Panel title={t('today.apps')} icon="app" aside={<span className="fdb-muted fdb-small">{t('today.appsHint')}</span>}>
-        {n === 0 && <p className="fdb-muted">{t('today.appsEmpty')}</p>}
-        {today.apps.slice(0, 15).map((a) => {
-          const cat = catOverride[a.exe] ?? a.category
-          return (
-            <BarRow
-              key={a.exe}
-              leading={a.icon ? <img src={a.icon} alt="" /> : <Icon name="app" size={20} />}
-              label={a.name}
-              value={fmtDuration(a.ms)}
-              ratio={a.ms / maxApp}
-              color={`var(--fdb-cat-${cat})`}
-              trailing={
-                <Badge tone={CAT_TONE[cat]} onClick={() => cycle(a.exe, cat)}>
-                  {t(`cat.${cat}`)}
-                </Badge>
-              }
-            />
-          )
-        })}
-      </Panel>
+        <div className="fdb-today-col">
+          <Panel
+            title={t('today.apps')}
+            icon="app"
+            aside={
+              <span className="fdb-muted fdb-small">
+                {fmtDuration(today.totalActiveMs)}
+                <ui.Hint>{t('today.appsHint2')}</ui.Hint>
+              </span>
+            }
+          >
+            {n === 0 && <p className="fdb-empty">{t('today.appsEmpty')}</p>}
+            {shown.map((a) => {
+              const cat = catOverride[a.exe] ?? a.category
+              return (
+                <BarRow
+                  key={a.exe}
+                  leading={a.icon ? <img src={a.icon} alt="" /> : <Icon name="app" size={20} />}
+                  label={a.name}
+                  value={fmtDuration(a.ms)}
+                  ratio={a.ms / maxApp}
+                  color={`var(--fdb-cat-${cat})`}
+                  trailing={
+                    <button className="fdb-catdot" style={{ background: `var(--fdb-cat-${cat})` }} title={`${t(`cat.${cat}`)} · ${t('today.catClick')}`} onClick={() => cycle(a.exe, cat)} />
+                  }
+                />
+              )
+            })}
+            {n > 6 && (
+              <button className="fdb-more" onClick={() => setAllApps(!allApps)}>
+                {allApps ? t('today.lessApps') : t('today.moreApps', { n: n - 6 })}
+              </button>
+            )}
+          </Panel>
+          <NextCard />
+        </div>
+      </div>
     </div>
   )
 }
