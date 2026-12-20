@@ -9,6 +9,8 @@
   --sc-game: var(--fdb-cat-jogo);
   --sc-white: var(--fdb-surface);
   --sc-skin: var(--fdb-surface-2);
+  --sc-water: #3fa9f5;
+  --sc-water-deep: #1e7fd0;
   display: block;
   overflow: visible;
 }
@@ -24,6 +26,8 @@
 .sc-fill-good { fill: var(--sc-good); }
 .sc-fill-bad { fill: var(--sc-bad); }
 .sc-fill-game { fill: var(--sc-game); }
+.sc-fill-water { fill: var(--sc-water); }
+.sc-wave { fill: var(--sc-water); filter: drop-shadow(0 -2px 0 color-mix(in srgb, var(--sc-water) 40%, #fff)); }
 .sc-fill-skin { fill: var(--sc-skin); }
 .sc-fill-soft { fill: color-mix(in srgb, var(--sc-ink) 18%, transparent); }
 .sc-white { fill: var(--sc-white); }
@@ -88,6 +92,14 @@
 .sc-z { font: 800 22px var(--fdb-font-display, system-ui); fill: var(--sc-ink); opacity: 0; animation: sc-z 3s ease-out infinite; }
 .sc-z.z2 { animation-delay: 1s; font-size: 18px; }
 .sc-z.z3 { animation-delay: 2s; font-size: 26px; }
+/* Mascote dormindo: ZzZ em qualquer mascote e tema */
+.fdb-mascot { position: relative; }
+.fdb-mascot-zzz { position: absolute; top: -6%; right: -14%; pointer-events: none; font: 900 22px var(--fdb-font-display, system-ui); color: var(--fdb-ink); text-shadow: 0 1px 0 var(--fdb-surface), 0 0 6px var(--fdb-surface); }
+.fdb-mascot-zzz span { position: absolute; opacity: 0; animation: sc-z 3s ease-out infinite; }
+.fdb-mascot-zzz span:nth-child(2) { animation-delay: 1s; font-size: 16px; left: 10px; }
+.fdb-mascot-zzz span:nth-child(3) { animation-delay: 2s; font-size: 28px; left: 20px; }
+[data-theme='pixel'] .fdb-mascot-zzz { font-family: var(--fdb-font-display); animation-timing-function: steps(4); }
+
 @keyframes sc-z { 0% { opacity: 0; transform: translate(0, 10px); } 20% { opacity: 0.9; } 100% { opacity: 0; transform: translate(14px, -40px); } }
 
 /* ---------------- limite do dia: monitor desliga, sol nasce, passarinho */
@@ -139,7 +151,7 @@
 @keyframes sc-arrow { 0% { transform: translate(70px, -54px); opacity: 0; } 15% { opacity: 1; } 45%, 90% { transform: translate(0, 0); opacity: 1; } 100% { opacity: 0; } }
 
 /* Toast: versão pequena, só o movimento principal */
-.fdb-scene.size-sm .sc-label, .fdb-scene.size-sm .sc-dash, .fdb-scene.size-sm .sc-z, .fdb-scene.size-sm .sc-gameover { display: none; }
+.fdb-scene.size-sm .sc-label, .fdb-scene.size-sm .sc-dash, .fdb-scene.size-sm .sc-gameover { display: none; }
 
 /* Pixel art: movimento em degraus, sem suavizar */
 [data-theme='pixel'] .fdb-scene { shape-rendering: crispEdges; }

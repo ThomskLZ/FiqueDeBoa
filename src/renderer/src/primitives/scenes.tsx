@@ -56,10 +56,10 @@ function Water() {
           <path d="M66 36 H134 L124 146 H76 Z" />
         </clipPath>
       </defs>
-      <path d="M100 0 q-7 12 0 16 q7 -4 0 -16 z" className="sc-drop sc-fill-a" />
+      <path d="M100 0 q-7 12 0 16 q7 -4 0 -16 z" className="sc-drop sc-fill-water" />
       <g clipPath="url(#sc-glass)">
         <g className="sc-water">
-          <path d="M40 0 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 V140 H40 Z" className="sc-fill-a sc-wave" transform="translate(0 100)" />
+          <path d="M40 0 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 V140 H40 Z" className="sc-fill-water sc-wave" transform="translate(0 100)" />
         </g>
         <circle cx="90" cy="140" r="3" className="sc-bubble b1" />
         <circle cx="110" cy="140" r="2" className="sc-bubble b2" />
