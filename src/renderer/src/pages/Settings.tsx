@@ -5,7 +5,10 @@ import { api, isElectron, useStore } from '../core/store'
 import { fmtClock } from '../core/format'
 import { LANGUAGE_NAMES, useT, type MessageKey } from '../i18n'
 import { LOCALES } from '../../../shared/locale'
-import type { BreakRule, DebugSpan, LanguageSetting, NoticeKind } from '../../../shared/types'
+import { MASCOTS } from '../mascot/registry'
+import type { BreakRule, DebugSpan, LanguageSetting, NoticeKind, NoticeStyle } from '../../../shared/types'
+
+const STYLES: NoticeStyle[] = ['auto', 'toast', 'buddy', 'overlay']
 
 const BREAK_ROWS: { kind: NoticeKind; name: MessageKey; every: [number, number, number]; duration?: [number, number, number, 's' | 'min'] }[] = [
   { kind: 'eyes', name: 'notice.eyes', every: [5, 60, 5], duration: [10, 60, 5, 's'] },
@@ -47,6 +50,12 @@ export function SettingsPage() {
             return (
               <div key={row.kind} className={`fdb-break-row ${rule.enabled ? '' : 'off'}`}>
                 <Toggle checked={rule.enabled} onChange={(enabled) => setRule(row.kind, { enabled })} label={<b>{t(row.name)}</b>} />
+                <Select
+                  label={t('settings.style')}
+                  value={rule.style}
+                  options={STYLES.map((v) => ({ value: v, label: t(`style.${v}`) }))}
+                  onChange={(style) => setRule(row.kind, { style: style as NoticeStyle })}
+                />
                 <Slider
                   label={t('settings.every')}
                   value={rule.everyMin}
@@ -74,6 +83,26 @@ export function SettingsPage() {
       </Panel>
 
       <div className="fdb-grid fdb-two">
+        <Panel title={t('settings.mascot')} icon="estrela">
+          <Toggle checked={s.buddy.enabled} onChange={(enabled) => void update({ buddy: { ...s.buddy, enabled } })} label={t('settings.mascotOn')} />
+          <Select
+            label={t('settings.mascotPick')}
+            value={s.mascotId}
+            options={[{ value: 'auto', label: t('settings.mascotAuto') }, ...MASCOTS.map((m) => ({ value: m.id, label: m.name }))]}
+            onChange={(mascotId) => void update({ mascotId })}
+          />
+          <Slider
+            label={t('settings.mascotGap')}
+            value={s.buddy.minGapMin}
+            min={10}
+            max={120}
+            step={5}
+            format={(v) => t('settings.everyFmt', { n: v })}
+            onChange={(minGapMin) => void update({ buddy: { ...s.buddy, minGapMin } })}
+          />
+          <p className="fdb-muted fdb-small">{t('settings.mascotHint')}</p>
+        </Panel>
+
         <Panel title={t('settings.appearance')} icon="tema">
           <Select
             label={t('settings.theme')}

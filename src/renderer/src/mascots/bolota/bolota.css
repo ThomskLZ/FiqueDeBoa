@@ -1,0 +1,89 @@
+.bo {
+  --bo-fill: #ffd43b;
+  --bo-ink: #151515;
+  --bo-cheek: #ff8fb1;
+  --bo-leaf: #7bd957;
+  --bo-spark: #fff36b;
+  overflow: visible;
+  /* Corta só embaixo: na tela, ele "sai" da barra de tarefas. */
+  clip-path: inset(-80px -80px 0 -80px);
+}
+.bo * { transform-box: view-box; }
+.bo-shadow { fill: rgba(0, 0, 0, 0.18); transform-origin: 100px 212px; transition: opacity 0.3s; }
+.bo-all { transform-origin: 100px 210px; }
+.bo-body { transform-origin: 100px 196px; }
+.bo-face { transition: transform 0.15s ease-out; }
+.bo-eye { transform-box: fill-box; transform-origin: center; }
+.bo-arm { transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.bo-arm-l { transform-origin: 32px 130px; }
+.bo-arm-r { transform-origin: 168px 130px; }
+.bo-mouth > * { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.bo-smile { opacity: 1 !important; }
+.bo-cup, .bo-zzz, .bo-sparkles { opacity: 0; transition: opacity 0.25s; }
+
+/* Piscar (menos quando boceja) */
+.bo:not(.bo-yawn) .bo-eye { animation: bo-blink 4.2s infinite; }
+@keyframes bo-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+
+/* Respirar */
+.bo-idle .bo-body, .bo-talk .bo-body, .bo-point .bo-body, .bo-drink .bo-body { animation: bo-bob 2.4s ease-in-out infinite; }
+@keyframes bo-bob { 50% { transform: translateY(3px) scaleY(0.98); } }
+
+/* Falar */
+.bo-talk .bo-smile, .bo-point .bo-smile { opacity: 0 !important; }
+.bo-talk .bo-open, .bo-point .bo-open { opacity: 1; animation: bo-talk 0.26s ease-in-out infinite alternate; }
+@keyframes bo-talk { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+
+/* Apontar (para o balão, acima e à esquerda) */
+.bo-point .bo-arm-l { transform: rotate(125deg); animation: bo-wave 0.8s ease-in-out infinite alternate; }
+@keyframes bo-wave { from { transform: rotate(112deg); } to { transform: rotate(138deg); } }
+
+/* Alongar */
+.bo-stretch .bo-arm-l { transform: rotate(138deg); }
+.bo-stretch .bo-arm-r { transform: rotate(-138deg); }
+.bo-stretch .bo-body { animation: bo-stretch 1.6s ease-in-out infinite; }
+.bo-stretch .bo-eye { animation: none; transform: scaleY(0.25); }
+@keyframes bo-stretch { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(0.95, 1.08); } }
+
+/* Beber água */
+.bo-drink .bo-cup { opacity: 1; }
+.bo-drink .bo-arm-r { animation: bo-sip 1.8s ease-in-out infinite; }
+@keyframes bo-sip { 0%, 100% { transform: rotate(84deg); } 45%, 70% { transform: rotate(104deg); } }
+
+/* Bocejar */
+.bo-yawn .bo-eye { transform: scaleY(0.14); }
+.bo-yawn .bo-smile { opacity: 0 !important; }
+.bo-yawn .bo-yawn-mouth { opacity: 1; animation: bo-yawn 2.6s ease-in-out infinite; }
+.bo-yawn .bo-zzz { opacity: 1; animation: bo-zzz 2.6s ease-in-out infinite; }
+.bo-yawn .bo-body { animation: bo-sway 2.6s ease-in-out infinite; }
+@keyframes bo-yawn { 0%, 100% { transform: scale(0.5); } 40%, 70% { transform: scale(1); } }
+@keyframes bo-zzz { from { transform: translate(0, 6px); opacity: 0.3; } 50% { opacity: 1; } to { transform: translate(6px, -10px); opacity: 0.2; } }
+@keyframes bo-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+/* Comemorar */
+.bo-celebrate .bo-all { animation: bo-jump 0.7s cubic-bezier(0.3, 0, 0.5, 1) infinite; }
+.bo-celebrate .bo-arm-l { animation: bo-cheer-l 0.35s ease-in-out infinite alternate; }
+.bo-celebrate .bo-arm-r { animation: bo-cheer-r 0.35s ease-in-out infinite alternate; }
+.bo-celebrate .bo-smile { opacity: 0 !important; }
+.bo-celebrate .bo-grin { opacity: 1; }
+.bo-celebrate .bo-sparkles { opacity: 1; animation: bo-twinkle 0.7s ease-in-out infinite; }
+.bo-celebrate .bo-shadow { animation: bo-shadow 0.7s cubic-bezier(0.3, 0, 0.5, 1) infinite; }
+@keyframes bo-jump {
+  0%, 100% { transform: translateY(0) scale(1.06, 0.92); }
+  15% { transform: translateY(0) scale(0.95, 1.06); }
+  50% { transform: translateY(-28px) scale(1, 1); }
+  85% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes bo-shadow { 50% { transform: scale(0.7); opacity: 0.5; } }
+@keyframes bo-cheer-l { from { transform: rotate(140deg); } to { transform: rotate(170deg); } }
+@keyframes bo-cheer-r { from { transform: rotate(-140deg); } to { transform: rotate(-170deg); } }
+@keyframes bo-twinkle { 50% { opacity: 0.4; } }
+
+/* Entrar e sair (pela borda de baixo) */
+.bo-enter .bo-all { animation: bo-enter 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.bo-enter .bo-shadow { animation: bo-fade-in 0.7s both; }
+.bo-exit .bo-all { animation: bo-exit 0.55s cubic-bezier(0.6, -0.4, 0.8, 0.6) forwards; }
+.bo-exit .bo-shadow { opacity: 0; }
+@keyframes bo-enter { from { transform: translateY(230px); } }
+@keyframes bo-exit { to { transform: translateY(240px); } }
+@keyframes bo-fade-in { from { opacity: 0; } }

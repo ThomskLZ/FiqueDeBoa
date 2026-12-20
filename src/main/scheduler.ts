@@ -4,7 +4,8 @@ import { onLive } from './tracker'
 import { getSettings } from './settings'
 import { isShowing, showNotice } from './notices'
 import { logEvent } from './db'
-import type { LiveStatus, Notice, NoticeKind, NoticeResult } from '../shared/types'
+import { BASE_LEVEL, decideLevel, noticeShown, recordResult } from './director'
+import type { LiveStatus, Notice, NoticeKind, NoticeLevel, NoticeResult } from '../shared/types'
 
 const TIMED: NoticeKind[] = ['eyes', 'micro', 'long']
 /** Prioridade quando dois vencem juntos. */
@@ -31,12 +32,12 @@ function clock(now: number): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
-function makeNotice(kind: NoticeKind, sessionMs: number, test = false): Notice {
+function makeNotice(kind: NoticeKind, level: NoticeLevel, sessionMs: number, test = false): Notice {
   const rule = getSettings().breaks[kind]
   return {
     id: `${kind}-${Date.now()}`,
     kind,
-    level: kind === 'long' ? 'overlay' : 'toast',
+    level,
     durationSec: rule.durationSec || (kind === 'long' ? 300 : 20),
     vars: { tempo: fmt(Math.max(sessionMs, 60_000)), hora: clock(Date.now()) },
     test
@@ -59,11 +60,13 @@ function applyResult(kind: NoticeKind, result: NoticeResult): void {
 }
 
 function fire(kind: NoticeKind, sessionMs: number): void {
-  const notice = makeNotice(kind, sessionMs)
+  const notice = makeNotice(kind, decideLevel(kind), sessionMs)
   lastShownAt = Date.now()
+  noticeShown(notice.level)
   if (kind === 'continuous') nextContinuousMs += getSettings().breaks.continuous.everyMin * 60_000
   showNotice(notice, (result) => {
-    logEvent(`notice:${kind}`, { result })
+    logEvent(`notice:${kind}`, { result, level: notice.level })
+    recordResult(kind, result)
     applyResult(kind, result)
   })
 }
@@ -115,6 +118,6 @@ export function breakNow(sessionMs: number): void {
 }
 
 /** Theme Lab: abre a janela real sem mexer nas contagens. */
-export function testNotice(kind: NoticeKind, sessionMs: number): void {
-  showNotice(makeNotice(kind, sessionMs, true), () => {})
+export function testNotice(kind: NoticeKind, sessionMs: number, level?: NoticeLevel): void {
+  showNotice(makeNotice(kind, level ?? BASE_LEVEL[kind], sessionMs, true), () => {})
 }

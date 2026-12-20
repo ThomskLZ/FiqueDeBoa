@@ -27,3 +27,40 @@ html[data-window='overlay'] body {
 @keyframes fdb-notice-fade {
   from { opacity: 0; }
 }
+
+/* Mascote flutuante */
+html[data-window='buddy'] body { background: transparent; overflow: hidden; }
+.fdb-buddy-layer { position: fixed; inset: 0; pointer-events: none; }
+.fdb-buddy { position: absolute; }
+.fdb-buddy-mascot { pointer-events: auto; cursor: grab; touch-action: none; user-select: none; }
+.fdb-buddy-mascot:active { cursor: grabbing; }
+.fdb-buddy-bubble {
+  position: absolute;
+  bottom: 86%;
+  width: max-content;
+  max-width: 320px;
+  pointer-events: auto;
+  animation: fdb-buddy-pop 380ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.fdb-buddy-bubble.side-left { right: 58%; transform-origin: 100% 100%; }
+.fdb-buddy-bubble.side-right { left: 58%; transform-origin: 0 100%; }
+.fdb-buddy-bubble.side-left .fdb-bubble::after { left: auto; right: 26px; }
+.fdb-buddy-title { display: block; font-size: 1.05em; margin-bottom: 2px; }
+.fdb-buddy-body { display: block; opacity: 0.85; }
+.fdb-buddy-close {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  background: var(--fdb-surface);
+  color: var(--fdb-ink);
+  border: var(--fdb-border-w) solid var(--fdb-line);
+  box-shadow: var(--fdb-shadow);
+}
+@keyframes fdb-buddy-pop { from { transform: scale(0.4); opacity: 0; } }

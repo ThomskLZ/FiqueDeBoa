@@ -76,8 +76,6 @@ const en: Record<MessageKey, string> = {
   'lab.hint': 'hint below',
   'lab.switch': 'Switch',
   'lab.icons': 'Icons',
-  'lab.buddyPlaceholder': 'buddy',
-  'lab.buddySoon': 'The real buddy comes as a swappable pack',
 
   'sound.click': 'Click',
   'sound.toast': 'Notice',
@@ -120,7 +118,31 @@ const en: Record<MessageKey, string> = {
   'settings.colApp': 'App',
   'settings.colTitle': 'Title',
   'settings.colStart': 'Start',
-  'settings.colDuration': 'Duration'
+  'settings.colDuration': 'Duration',
+  'settings.style': 'How to notify',
+  'style.auto': 'Automatic',
+  'style.toast': 'Corner card',
+  'style.buddy': 'Mascot',
+  'style.overlay': 'Fullscreen',
+  'settings.mascot': 'Mascot',
+  'settings.mascotOn': 'The mascot can show up on screen',
+  'settings.mascotPick': 'Character',
+  'settings.mascotAuto': 'The theme\'s pick',
+  'settings.mascotGap': 'In automatic mode, at most once every',
+  'settings.mascotHint': 'In automatic mode it shows up for the time check and when a corner card goes unanswered. "Not now" never makes it insist.',
+  'lab.mascot': 'Mascot',
+  'lab.mascotHint': 'Each pack implements the states it wants. Missing ones fall back to "talk" or "idle".',
+  'mascot.enter': 'Enter',
+  'mascot.idle': 'Idle',
+  'mascot.talk': 'Talk',
+  'mascot.point': 'Point',
+  'mascot.drink': 'Drink water',
+  'mascot.stretch': 'Stretch',
+  'mascot.yawn': 'Yawn',
+  'mascot.celebrate': 'Celebrate',
+  'mascot.exit': 'Exit',
+  'action.close': 'Close',
+  'buddy.drag': 'Drag to move'
 }
 
 export default en

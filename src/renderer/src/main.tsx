@@ -1,11 +1,11 @@
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
-import { NoticeApp } from './notice/NoticeWindow'
+import { NoticeApp, type NoticeRoute } from './notice/NoticeWindow'
 import { initStore } from './core/store'
 
-// A mesma interface serve 3 tipos de janela: painel, toast e tela cheia.
-const route = location.hash.replace('#/', '')
-const isNotice = route === 'toast' || route === 'overlay'
+// A mesma interface serve 4 tipos de janela: painel, toast, mascote e tela cheia.
+const route = location.hash.replace('#/', '') as NoticeRoute
+const isNotice = ['toast', 'buddy', 'overlay'].includes(route)
 document.documentElement.dataset.window = isNotice ? route : 'main'
 
 initStore()

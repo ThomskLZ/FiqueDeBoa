@@ -8,7 +8,11 @@ import { noticeContent, type NoticeContent, type PreviewKind } from '../core/not
 import { fmtClock, fmtDuration } from '../core/format'
 import { localized, useT } from '../i18n'
 import type { IconName, SoundEvent, Tone } from '../theme/types'
-import type { NoticeKind } from '../../../shared/types'
+import type { NoticeKind, NoticeLevel } from '../../../shared/types'
+import { MASCOTS, useMascot } from '../mascot/registry'
+import { MascotView } from '../mascot/MascotView'
+import { useLook } from '../mascot/useLook'
+import { MASCOT_STATES, type MascotState } from '../mascot/types'
 
 const SOUND_EVENTS: SoundEvent[] = ['click', 'toast', 'break-start', 'break-end', 'success', 'buddy-hi', 'dismiss']
 const TONES: Tone[] = ['default', 'accent', 'warm', 'cool', 'fresh', 'pop', 'calm', 'dark']
@@ -22,17 +26,68 @@ const PREVIEWS: { kind: PreviewKind; icon: IconName; label: 'lab.toast' | 'lab.e
   { kind: 'long', icon: 'alongar', label: 'lab.full' },
   { kind: 'sleep', icon: 'dormir', label: 'lab.sleep' }
 ]
-const REAL: { kind: NoticeKind; icon: IconName }[] = [
-  { kind: 'continuous', icon: 'sessao' },
+const REAL: { kind: NoticeKind; icon: IconName; level?: NoticeLevel }[] = [
+  { kind: 'continuous', icon: 'sessao', level: 'toast' },
   { kind: 'eyes', icon: 'olho' },
   { kind: 'micro', icon: 'alongar' },
-  { kind: 'long', icon: 'pausa' }
+  { kind: 'long', icon: 'pausa' },
+  { kind: 'continuous', icon: 'estrela', level: 'buddy' }
 ]
+
+/** Palco do mascote: escolhe o pacote e dispara cada estado. */
+function MascotStage() {
+  const { ui } = useTheme()
+  const t = useT()
+  const active = useMascot()
+  const mascotId = useStore((s) => s.settings.mascotId)
+  const updateSettings = useStore((s) => s.updateSettings)
+  const [state, setState] = useState<MascotState>('idle')
+  const [run, setRun] = useState(0)
+  const ref = useRef<HTMLDivElement>(null)
+  const look = useLook(ref, 320)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const fire = (st: MascotState): void => {
+    clearTimeout(timer.current)
+    setState(st)
+    setRun((r) => r + 1)
+    if (st === 'enter') timer.current = setTimeout(() => setState('idle'), active.timing?.enter ?? 700)
+    if (st === 'exit') timer.current = setTimeout(() => fire('enter'), (active.timing?.exit ?? 550) + 500)
+  }
+
+  return (
+    <ui.Panel title={t('lab.mascot')} icon="estrela">
+      <div className="fdb-lab-mascot">
+        <div className="fdb-lab-mascot-stage" ref={ref}>
+          <MascotView key={run} def={active} state={state} look={look} scale={1.25} />
+        </div>
+        <div className="fdb-lab-mascot-side">
+          <ui.Select
+            label={t('settings.mascotPick')}
+            value={mascotId}
+            options={[{ value: 'auto', label: t('settings.mascotAuto') }, ...MASCOTS.map((m) => ({ value: m.id, label: m.name }))]}
+            onChange={(id) => void updateSettings({ mascotId: id })}
+          />
+          <div className="fdb-row">
+            {MASCOT_STATES.map((st) => (
+              <ui.Button key={st} size="sm" variant={st === state ? 'primary' : undefined} onClick={() => fire(st)}>
+                {t(`mascot.${st}`)}
+              </ui.Button>
+            ))}
+          </div>
+          <p className="fdb-muted fdb-small">{t('lab.mascotHint')}</p>
+        </div>
+      </div>
+    </ui.Panel>
+  )
+}
 
 type Preview = { kind: 'none' } | { kind: 'notice'; content: NoticeContent } | { kind: 'bubble'; text: string }
 
 export function ThemeLabPage() {
   const { ui, play, copy, theme, locale } = useTheme()
+  const mascot = useMascot()
   const t = useT()
   const { Panel, Button, Badge, Progress, Ring, Stat, Toggle, Icon, ToastFrame, OverlayFrame, SpeechBubble } = ui
   const mock = useStore((s) => s.mock)
@@ -167,9 +222,7 @@ export function ThemeLabPage() {
               >
                 {preview.text}
               </SpeechBubble>
-              <div className="fdb-lab-buddy-placeholder" title={t('lab.buddySoon')}>
-                {t('lab.buddyPlaceholder')}
-              </div>
+              <MascotView def={mascot} state="point" scale={0.62} />
             </div>
           )}
         </div>
@@ -178,8 +231,8 @@ export function ThemeLabPage() {
             <span className="fdb-lab-label">{t('lab.real')}</span>
             <div className="fdb-row">
               {REAL.map((r) => (
-                <Button key={r.kind} size="sm" icon={r.icon} onClick={() => api.testNotice(r.kind)}>
-                  {names[r.kind]}
+                <Button key={`${r.kind}-${r.level}`} size="sm" icon={r.icon} onClick={() => api.testNotice(r.kind, r.level)}>
+                  {r.level === 'buddy' ? t('style.buddy') : names[r.kind]}
                 </Button>
               ))}
             </div>
@@ -187,6 +240,8 @@ export function ThemeLabPage() {
           </div>
         )}
       </Panel>
+
+      <MascotStage />
 
       <div className="fdb-grid fdb-two">
         <Panel title={t('lab.sounds')} icon="som">

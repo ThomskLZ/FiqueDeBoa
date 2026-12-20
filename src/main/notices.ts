@@ -93,6 +93,25 @@ export function showNotice(notice: Notice, onResult: (r: NoticeResult) => void):
     return
   }
 
+  if (notice.level === 'buddy') {
+    // Janela transparente do tamanho da área de trabalho: o clique passa para o que está
+    // embaixo, menos em cima do mascote e do balão (a interface avisa por buddy:interactive).
+    const wa = screen.getPrimaryDisplay().workArea
+    const win = new BrowserWindow({ ...baseOptions(), ...wa, focusable: false })
+    win.setIgnoreMouseEvents(true, { forward: true })
+    win.setAlwaysOnTop(true, 'screen-saver')
+    byWebContents.set(win.webContents.id, { ...notice, primary: true })
+    win.once('ready-to-show', () => {
+      win.setBounds(wa)
+      win.showInactive()
+      devCapture(win, `buddy-${notice.kind}`)
+    })
+    win.on('closed', () => settle('dismiss'))
+    loadRenderer(win, 'buddy')
+    windows.push(win)
+    return
+  }
+
   const primaryId = screen.getPrimaryDisplay().id
   for (const d of screen.getAllDisplays()) {
     const win = new BrowserWindow({ ...baseOptions(), ...d.bounds, focusable: true })
@@ -113,6 +132,9 @@ export function showNotice(notice: Notice, onResult: (r: NoticeResult) => void):
 
 export function registerNoticeIpc(): void {
   ipcMain.handle('notice:get', (e) => byWebContents.get(e.sender.id) ?? null)
+  ipcMain.on('buddy:interactive', (e, on: boolean) => {
+    BrowserWindow.fromWebContents(e.sender)?.setIgnoreMouseEvents(!on, { forward: true })
+  })
   ipcMain.on('notice:result', (_e, id: string, result: NoticeResult) => {
     if (active && active.notice.id === id) settle(result)
   })

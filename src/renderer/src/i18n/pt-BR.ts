@@ -75,8 +75,6 @@ const ptBR = {
   'lab.hint': 'dica embaixo',
   'lab.switch': 'Interruptor',
   'lab.icons': 'Ícones',
-  'lab.buddyPlaceholder': 'mascote',
-  'lab.buddySoon': 'O mascote de verdade vem como pacote trocável',
 
   'sound.click': 'Clique',
   'sound.toast': 'Aviso',
@@ -119,7 +117,31 @@ const ptBR = {
   'settings.colApp': 'App',
   'settings.colTitle': 'Título',
   'settings.colStart': 'Início',
-  'settings.colDuration': 'Duração'
+  'settings.colDuration': 'Duração',
+  'settings.style': 'Como avisar',
+  'style.auto': 'Automático',
+  'style.toast': 'Canto da tela',
+  'style.buddy': 'Mascote',
+  'style.overlay': 'Tela cheia',
+  'settings.mascot': 'Mascote',
+  'settings.mascotOn': 'O mascote pode aparecer na tela',
+  'settings.mascotPick': 'Personagem',
+  'settings.mascotAuto': 'O que o tema sugere',
+  'settings.mascotGap': 'No automático, no máximo uma vez a cada',
+  'settings.mascotHint': 'No automático, ele aparece no aviso de tempo seguido e quando um aviso no canto passa sem resposta. "Agora não" nunca faz ele insistir.',
+  'lab.mascot': 'Mascote',
+  'lab.mascotHint': 'Cada pacote implementa os estados que quiser. Os que faltam viram "falar" ou "parado".',
+  'mascot.enter': 'Entrar',
+  'mascot.idle': 'Parado',
+  'mascot.talk': 'Falar',
+  'mascot.point': 'Apontar',
+  'mascot.drink': 'Beber água',
+  'mascot.stretch': 'Alongar',
+  'mascot.yawn': 'Bocejar',
+  'mascot.celebrate': 'Comemorar',
+  'mascot.exit': 'Sair',
+  'action.close': 'Fechar',
+  'buddy.drag': 'Arraste para mover'
 }
 
 export type MessageKey = keyof typeof ptBR

@@ -238,6 +238,8 @@ export interface ThemeDefinition {
   icons?: Partial<Record<IconName, ComponentType<{ size: number }>>>
   iconStroke?: number
   sounds?: Partial<Record<SoundEvent, SoundSpec>>
+  /** Mascote sugerido (id de um pacote em mascots/). O usuário pode trocar. */
+  mascot?: string
   /** Frases próprias do tema, por idioma. */
   copy?: Partial<Record<Locale, Partial<Record<CopyKey, string[]>>>>
 }

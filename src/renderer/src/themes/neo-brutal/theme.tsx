@@ -102,6 +102,7 @@ const theme: ThemeDefinition = {
     'pt-BR': 'Contorno grosso, sombra dura, cores chapadas e adesivos.',
     en: 'Thick outlines, hard shadows, flat colors and stickers.'
   },
+  mascot: 'bolota',
   swatch: ['#FFF4E6', '#FF6B5B', '#FFD23F', '#B8F35B', '#FF8FC7'],
   mode: 'light',
   iconStroke: 2.6,

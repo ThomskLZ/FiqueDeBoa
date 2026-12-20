@@ -71,6 +71,7 @@ export function createMockApi(): FdbApi {
     getNotice: async () => null,
     noticeResult: () => {},
     testNotice: () => {},
+    setBuddyInteractive: () => {},
     getToday: async () => mockToday(),
     getSettings: async () => settings,
     setSettings: async (patch) => {

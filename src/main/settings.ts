@@ -16,7 +16,7 @@ export function loadSettings(): Settings {
     // Mescla regra por regra, para que regras novas ganhem o valor padrão.
     const breaks = { ...DEFAULT_BREAKS }
     for (const k of Object.keys(breaks) as (keyof typeof breaks)[]) breaks[k] = { ...breaks[k], ...saved.breaks?.[k] }
-    current = { ...DEFAULT_SETTINGS, ...saved, breaks }
+    current = { ...DEFAULT_SETTINGS, ...saved, breaks, buddy: { ...DEFAULT_SETTINGS.buddy, ...saved.buddy } }
   } catch {
     current = { ...DEFAULT_SETTINGS }
   }

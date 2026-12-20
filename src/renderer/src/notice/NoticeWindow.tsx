@@ -1,36 +1,16 @@
-// O que roda dentro das janelas reais de aviso (#/toast e #/overlay).
+// O que roda dentro das janelas reais de aviso (#/toast, #/buddy e #/overlay).
 // Usa os primitivos do tema ativo, então cada tema desenha os seus avisos.
 import { useEffect, useRef, useState } from 'react'
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider'
-import { api, useStore } from '../core/store'
-import { noticeContent, type NoticeContent } from '../core/notices'
+import { api } from '../core/store'
 import { useT } from '../i18n'
-import type { Notice, NoticeResult } from '../../../shared/types'
+import { useContent, useNotice } from './hooks'
+import { BuddyView } from './BuddyView'
+import type { NoticeResult } from '../../../shared/types'
 import './notice.css'
 
 /** Toast sem resposta some sozinho depois disso (a não ser com o mouse em cima). */
 const TOAST_TIMEOUT_MS = 15_000
-
-function useNotice(): Notice | null {
-  const [notice, setNotice] = useState<Notice | null>(null)
-  // Espera as configurações (tema, idioma, som) antes de mostrar qualquer coisa.
-  const ready = useStore((s) => s.ready)
-  useEffect(() => {
-    if (ready) void api.getNotice().then(setNotice)
-  }, [ready])
-  return notice
-}
-
-function useContent(notice: Notice | null): NoticeContent | null {
-  const { copy } = useTheme()
-  const t = useT()
-  const [content, setContent] = useState<NoticeContent | null>(null)
-  // Sorteia a frase uma vez só (não a cada render).
-  useEffect(() => {
-    if (notice) setContent(noticeContent(notice.kind, notice.durationSec, notice.vars, t, copy))
-  }, [notice]) // eslint-disable-line react-hooks/exhaustive-deps
-  return content
-}
 
 function ToastView() {
   const { ui, play } = useTheme()
@@ -167,6 +147,14 @@ function OverlayView() {
   )
 }
 
-export function NoticeApp({ route }: { route: 'toast' | 'overlay' }) {
-  return <ThemeProvider>{route === 'toast' ? <ToastView /> : <OverlayView />}</ThemeProvider>
+export type NoticeRoute = 'toast' | 'buddy' | 'overlay'
+
+export function NoticeApp({ route }: { route: NoticeRoute }) {
+  return (
+    <ThemeProvider>
+      {route === 'toast' && <ToastView />}
+      {route === 'buddy' && <BuddyView />}
+      {route === 'overlay' && <OverlayView />}
+    </ThemeProvider>
+  )
 }

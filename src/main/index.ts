@@ -7,7 +7,7 @@ import { breakNow, startScheduler, testNotice } from './scheduler'
 import { registerNoticeIpc } from './notices'
 import { loadRenderer, preloadPath, resource } from './windows'
 import { tr } from './i18n'
-import type { Category, NoticeKind, Settings, TodayData } from '../shared/types'
+import type { Category, NoticeKind, NoticeLevel, Settings, TodayData } from '../shared/types'
 
 app.setName('FiqueDeBoa')
 app.setAppUserModelId('app.fiquedeboa')
@@ -161,7 +161,7 @@ function registerIpc(): void {
   ipcMain.handle('settings:set', (_e, patch: Partial<Settings>) => updateSettings(patch))
   ipcMain.handle('debug:spans', (_e, limit: number) => db.lastSpans(Math.min(limit, 500)))
   ipcMain.handle('app:category', (_e, exe: string, category: Category) => db.setCategory(exe, category))
-  ipcMain.on('notice:test', (_e, kind: NoticeKind) => testNotice(kind, getSessionMs()))
+  ipcMain.on('notice:test', (_e, kind: NoticeKind, level?: NoticeLevel) => testNotice(kind, getSessionMs(), level))
   ipcMain.on('win:minimize', (e) => BrowserWindow.fromWebContents(e.sender)?.minimize())
   ipcMain.on('win:close', (e) => BrowserWindow.fromWebContents(e.sender)?.close())
 }
@@ -187,9 +187,11 @@ app.whenReady().then(() => {
   createTray()
   createWindow(!process.argv.includes('--hidden'))
 
-  // Só desenvolvimento: FDB_DEMO_NOTICE=eyes,long dispara avisos de teste ao iniciar.
-  const demo = process.env.FDB_DEMO_NOTICE?.split(',') as NoticeKind[] | undefined
-  demo?.forEach((kind, i) => setTimeout(() => testNotice(kind, getSessionMs()), 4000 + i * 7000))
+  // Só desenvolvimento: FDB_DEMO_NOTICE=eyes,long,continuous:buddy dispara avisos de teste ao iniciar.
+  process.env.FDB_DEMO_NOTICE?.split(',').forEach((item, i) => {
+    const [kind, level] = item.split(':') as [NoticeKind, NoticeLevel | undefined]
+    setTimeout(() => testNotice(kind, getSessionMs(), level), 4000 + i * 7000)
+  })
 })
 
 // Fechar todas as janelas não encerra: o app continua na bandeja.

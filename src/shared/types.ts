@@ -14,15 +14,17 @@ export interface BreakRule {
   everyMin: number
   /** Duração sugerida da pausa (segundos). */
   durationSec: number
+  /** Como avisar. 'auto' = o diretor escolhe, com insistência gradual. */
+  style: NoticeStyle
 }
 
 export type BreakRules = Record<NoticeKind, BreakRule>
 
 export const DEFAULT_BREAKS: BreakRules = {
-  eyes: { enabled: true, everyMin: 20, durationSec: 20 },
-  micro: { enabled: true, everyMin: 45, durationSec: 30 },
-  long: { enabled: true, everyMin: 60, durationSec: 300 },
-  continuous: { enabled: true, everyMin: 90, durationSec: 0 }
+  eyes: { enabled: true, everyMin: 20, durationSec: 20, style: 'auto' },
+  micro: { enabled: true, everyMin: 45, durationSec: 30, style: 'auto' },
+  long: { enabled: true, everyMin: 60, durationSec: 300, style: 'auto' },
+  continuous: { enabled: true, everyMin: 90, durationSec: 0, style: 'auto' }
 }
 
 export interface Settings {
@@ -37,6 +39,16 @@ export interface Settings {
   /** Avisos silenciados até este timestamp (ms). 0 = não silenciado. */
   mutedUntil: number
   trackingPaused: boolean
+  /** 'auto' = o mascote sugerido pelo tema. */
+  mascotId: string
+  buddy: BuddySettings
+}
+
+export interface BuddySettings {
+  /** O mascote pode aparecer na tela. */
+  enabled: boolean
+  /** No automático, no máximo uma aparição a cada X minutos. */
+  minGapMin: number
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -49,7 +61,9 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyGoalMin: 8 * 60,
   startWithWindows: true,
   mutedUntil: 0,
-  trackingPaused: false
+  trackingPaused: false,
+  mascotId: 'auto',
+  buddy: { enabled: true, minGapMin: 30 }
 }
 
 export interface LiveStatus {
@@ -100,7 +114,9 @@ export interface DebugSpan {
 }
 
 /** Nível do aviso: canto da tela ou tela cheia (o mascote entra no passo 5). */
-export type NoticeLevel = 'toast' | 'overlay'
+/** toast = cartão no canto; buddy = mascote flutuante; overlay = tela cheia. */
+export type NoticeLevel = 'toast' | 'buddy' | 'overlay'
+export type NoticeStyle = 'auto' | NoticeLevel
 
 export interface Notice {
   id: string
@@ -123,7 +139,9 @@ export interface FdbApi {
   /** Janelas de aviso pedem o aviso que devem mostrar. */
   getNotice(): Promise<Notice | null>
   noticeResult(id: string, result: NoticeResult): void
-  testNotice(kind: NoticeKind): void
+  testNotice(kind: NoticeKind, level?: NoticeLevel): void
+  /** Janela do mascote: true = recebe clique; false = o clique passa para o que está embaixo. */
+  setBuddyInteractive(on: boolean): void
   getToday(): Promise<TodayData>
   getSettings(): Promise<Settings>
   setSettings(patch: Partial<Settings>): Promise<Settings>
