@@ -15,6 +15,7 @@ const STRINGS = {
     pauseTracking: 'Pausar rastreamento',
     startWithWindows: 'Iniciar com o Windows',
     quit: 'Sair',
+    installUpdate: 'Reiniciar e atualizar (v{v})',
     tooltip: 'FiqueDeBoa · hoje {total} · sessão {session}'
   },
   en: {
@@ -27,6 +28,7 @@ const STRINGS = {
     pauseTracking: 'Pause tracking',
     startWithWindows: 'Start with Windows',
     quit: 'Quit',
+    installUpdate: 'Restart and update (v{v})',
     tooltip: 'FiqueDeBoa · today {total} · session {session}'
   }
 } satisfies Record<Locale, Record<string, string>>

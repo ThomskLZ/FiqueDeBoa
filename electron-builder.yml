@@ -35,3 +35,8 @@ nsis:
   shortcutName: FiqueDeBoa
   uninstallDisplayName: FiqueDeBoa
   artifactName: FiqueDeBoa-Setup-${version}.${ext}
+publish:
+  provider: github
+  owner: ThomskLZ
+  repo: FiqueDeBoa
+  releaseType: release

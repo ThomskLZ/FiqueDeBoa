@@ -235,6 +235,15 @@ export interface Notice {
 
 export type NoticeResult = 'done' | 'snooze' | 'dismiss' | 'ignored'
 
+export interface UpdateState {
+  status: 'idle' | 'dev' | 'checking' | 'latest' | 'downloading' | 'ready' | 'error'
+  current: string
+  version?: string
+  progress?: number
+  checkedAt?: number
+  error?: string
+}
+
 export interface FdbApi {
   /** Idioma do sistema, para o modo "automático". */
   systemLocale: string
@@ -243,6 +252,11 @@ export interface FdbApi {
   noticeResult(id: string, result: NoticeResult): void
   /** O app pediu para o aviso sair (com animação). */
   onNoticeClose(cb: () => void): () => void
+  getUpdate(): Promise<UpdateState>
+  checkUpdate(): Promise<UpdateState>
+  installUpdate(): void
+  onUpdate(cb: (u: UpdateState) => void): () => void
+  openExternal(url: string): void
   testNotice(kind: NoticeKind, level?: NoticeLevel): void
   /** Janela do mascote: true = recebe clique; false = o clique passa para o que está embaixo. */
   setBuddyInteractive(on: boolean): void

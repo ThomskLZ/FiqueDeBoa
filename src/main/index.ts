@@ -1,4 +1,5 @@
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, Tray, shell } from 'electron'
+import { checkForUpdate, getUpdate, installUpdate, startUpdater, updateEvents } from './updater'
 import { join } from 'node:path'
 import * as db from './db'
 import { getSettings, loadSettings, settingsEvents, updateSettings } from './settings'
@@ -134,6 +135,9 @@ function buildTrayMenu(): Menu {
       checked: s.startWithWindows,
       click: (item) => updateSettings({ startWithWindows: item.checked })
     },
+    ...(getUpdate().status === 'ready'
+      ? [{ type: 'separator' as const }, { label: tr('installUpdate', { v: getUpdate().version ?? '' }), click: installUpdate }]
+      : []),
     { type: 'separator' },
     {
       label: tr('quit'),
@@ -179,6 +183,13 @@ function registerIpc(): void {
   ipcMain.handle('calendar:connect', () => calendar.connect())
   ipcMain.handle('calendar:disconnect', () => calendar.disconnect())
   ipcMain.handle('calendar:sync', () => calendar.sync())
+  ipcMain.handle('update:get', () => getUpdate())
+  ipcMain.handle('update:check', () => checkForUpdate())
+  ipcMain.on('update:install', () => installUpdate())
+  ipcMain.on('open-external', (_e, url: string) => {
+    // Só links da web, nunca arquivos ou programas.
+    if (/^https:\/\//.test(url)) void shell.openExternal(url)
+  })
   ipcMain.on('win:minimize', (e) => BrowserWindow.fromWebContents(e.sender)?.minimize())
   ipcMain.on('win:close', (e) => BrowserWindow.fromWebContents(e.sender)?.close())
 }
@@ -202,6 +213,10 @@ app.whenReady().then(() => {
     refreshTray()
   })
   calendar.calendarEvents.on('update', (payload) => broadcast('calendar', payload))
+  updateEvents.on('change', (u) => {
+    broadcast('update', u)
+    refreshTray()
+  })
 
   registerNoticeIpc()
   startTracker()
@@ -212,6 +227,7 @@ app.whenReady().then(() => {
   calendar.startCalendar()
   startReminders()
   createTray()
+  startUpdater()
   createWindow(!process.argv.includes('--hidden'))
 
   // Só desenvolvimento: FDB_DEMO_NOTICE=eyes,long,continuous:buddy dispara avisos de teste ao iniciar.

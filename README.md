@@ -4,7 +4,24 @@ Acompanhe quanto tempo você passa no PC (e em cada app), receba avisos de pausa
 
 **Regra da casa: o FiqueDeBoa avisa e organiza, mas nunca trava.** Nenhum app é bloqueado, nenhuma pausa é obrigatória, e todo aviso tem "Dispensar".
 
-> Em construção. Já funciona: rastreamento por app, AFK, página Hoje, sistema de temas, Theme Lab, bandeja e configurações.
+> Em construção. Já funciona: rastreamento por app, pausas (20-20-20, micro, longa), mascote flutuante, rotina, hora de dormir, modo foco, limites por app, Google Agenda e temas (Neo brutalismo, Pixel art, Frutiger Aero).
+
+## Baixar
+
+Pegue o instalador `FiqueDeBoa-Setup-x.y.z.exe` na página de [Releases](https://github.com/ThomskLZ/FiqueDeBoa/releases/latest).
+O Windows pode mostrar "O Windows protegeu o computador" (o app ainda não tem assinatura digital):
+clique em **Mais informações** → **Executar assim mesmo**.
+
+Depois de instalado, o app se atualiza sozinho quando sai uma versão nova.
+
+## Publicar uma versão nova
+
+```powershell
+npm version patch
+git push --follow-tags
+```
+
+O GitHub Actions gera o instalador e publica a release; quem já tem o app instalado recebe a atualização.
 
 ## Rodar em desenvolvimento
 
