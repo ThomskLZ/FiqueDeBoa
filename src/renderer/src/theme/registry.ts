@@ -32,6 +32,7 @@ export const BASE_TOKENS: Tokens = {
   'cat-produtivo': '#2f6fed',
   'cat-neutro': '#9aa0aa',
   'cat-distracao': '#e8833a',
+  'cat-jogo': '#8b5cf6',
   'cat-afk': 'transparent',
   radius: '14px',
   'radius-sm': '8px',

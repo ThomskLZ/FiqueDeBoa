@@ -5,7 +5,7 @@ import { useTheme } from '../theme/ThemeProvider'
 import { useStore } from '../core/store'
 import { useNow } from '../core/hooks'
 import { useT } from '../i18n'
-import type { RoutineBlock } from '../../../shared/types'
+import type { CalendarEvent, RoutineBlock } from '../../../shared/types'
 
 /** Segunda primeiro: 1..6, 0. */
 const WEEK = [1, 2, 3, 4, 5, 6, 0]
@@ -42,12 +42,7 @@ function DayPicker({ value, onChange }: { value: number[]; onChange: (v: number[
       {WEEK.map((d) => {
         const on = value.includes(d)
         return (
-          <ui.Button
-            key={d}
-            size="sm"
-            variant={on ? 'primary' : 'ghost'}
-            onClick={() => onChange(on ? value.filter((x) => x !== d) : [...value, d].sort())}
-          >
+          <ui.Button key={d} size="sm" variant={on ? 'primary' : 'ghost'} onClick={() => onChange(on ? value.filter((x) => x !== d) : [...value, d].sort())}>
             {t(`day.${d}` as 'day.0')}
           </ui.Button>
         )
@@ -56,7 +51,17 @@ function DayPicker({ value, onChange }: { value: number[]; onChange: (v: number[
   )
 }
 
-function BlockEditor({ initial, onSave, onCancel, onDelete }: { initial: RoutineBlock; onSave: (b: RoutineBlock) => void; onCancel: () => void; onDelete?: () => void }) {
+function BlockEditor({
+  initial,
+  onSave,
+  onCancel,
+  onDelete
+}: {
+  initial: RoutineBlock
+  onSave: (b: RoutineBlock) => void
+  onCancel: () => void
+  onDelete?: () => void
+}) {
   const { ui } = useTheme()
   const t = useT()
   const [b, setB] = useState(initial)
@@ -84,7 +89,10 @@ function BlockEditor({ initial, onSave, onCancel, onDelete }: { initial: Routine
       <ui.Select
         label={t('routine.before')}
         value={String(b.before)}
-        options={BEFORE.map((n) => ({ value: String(n), label: n ? t('routine.minFmt', { n }) : t('routine.off') }))}
+        options={BEFORE.map((n) => ({
+          value: String(n),
+          label: n ? t('routine.minFmt', { n }) : t('routine.off')
+        }))}
         onChange={(v) => set({ before: Number(v) })}
       />
       <ui.Toggle checked={b.atStart} onChange={(atStart) => set({ atStart })} label={t('routine.atStart')} />
@@ -106,12 +114,22 @@ function BlockEditor({ initial, onSave, onCancel, onDelete }: { initial: Routine
   )
 }
 
-function WeekGrid({ blocks, onPick }: { blocks: RoutineBlock[]; onPick: (b: RoutineBlock) => void }) {
+/** Segunda-feira 00:00 desta semana. */
+function weekStart(now: number): number {
+  const d = new Date(now)
+  d.setHours(0, 0, 0, 0)
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+  return d.getTime()
+}
+const hhmm = (ms: number): string => new Date(ms).toTimeString().slice(0, 5)
+
+function WeekGrid({ blocks, events, onPick }: { blocks: RoutineBlock[]; events: CalendarEvent[]; onPick: (b: RoutineBlock) => void }) {
   const t = useT()
   const now = useNow(60_000)
   const today = new Date(now).getDay()
   const d = new Date(now)
   const nowMin = d.getHours() * 60 + d.getMinutes()
+  const mon = weekStart(now)
   const pct = (m: number): number => ((Math.min(Math.max(m, GRID_FROM), GRID_TO) - GRID_FROM) / (GRID_TO - GRID_FROM)) * 100
   return (
     <div className="fdb-week">
@@ -122,33 +140,70 @@ function WeekGrid({ blocks, onPick }: { blocks: RoutineBlock[]; onPick: (b: Rout
           </span>
         ))}
       </div>
-      {WEEK.map((day) => (
-        <div key={day} className={`fdb-week-col ${day === today ? 'today' : ''}`}>
-          <b>{t(`day.${day}` as 'day.0')}</b>
-          <div className="fdb-week-track">
-            {blocks
-              .filter((b) => b.days.includes(day))
-              .map((b) => {
-                const s = toMin(b.start)
-                let e = toMin(b.end)
-                if (e <= s) e = GRID_TO
-                return (
-                  <button
-                    key={b.id}
-                    type="button"
-                    className="fdb-week-block"
-                    title={`${b.title} · ${b.start}–${b.end}`}
-                    style={{ top: `${pct(s)}%`, height: `${Math.max(pct(e) - pct(s), 3)}%`, background: b.color }}
-                    onClick={() => onPick(b)}
-                  >
-                    {b.title}
-                  </button>
-                )
-              })}
-            {day === today && nowMin >= GRID_FROM && <i className="fdb-week-now" style={{ top: `${pct(nowMin)}%` }} />}
+      {WEEK.map((day, i) => {
+        const dayStart = new Date(mon).setDate(new Date(mon).getDate() + i)
+        const dayEnd = new Date(dayStart).setDate(new Date(dayStart).getDate() + 1)
+        const dayEvents = events.filter((e) => e.start < dayEnd && e.end > dayStart)
+        return (
+          <div key={day} className={`fdb-week-col ${day === today ? 'today' : ''}`}>
+            <b>
+              {t(`day.${day}` as 'day.0')} <small>{new Date(dayStart).getDate()}</small>
+            </b>
+            {dayEvents
+              .filter((e) => e.allDay)
+              .map((e) => (
+                <span key={e.id} className="fdb-week-allday" title={e.title}>
+                  {e.title}
+                </span>
+              ))}
+            <div className="fdb-week-track">
+              {dayEvents
+                .filter((e) => !e.allDay)
+                .map((e) => {
+                  const s = (Math.max(e.start, dayStart) - dayStart) / 60_000
+                  const en = (Math.min(e.end, dayEnd) - dayStart) / 60_000
+                  return (
+                    <div
+                      key={e.id}
+                      className="fdb-week-event"
+                      title={`${t('routine.fromCalendar')} · ${e.title} · ${hhmm(e.start)}–${hhmm(e.end)}`}
+                      style={{
+                        top: `${pct(s)}%`,
+                        height: `${Math.max(pct(en) - pct(s), 3)}%`
+                      }}
+                    >
+                      {e.title}
+                    </div>
+                  )
+                })}
+              {blocks
+                .filter((b) => b.days.includes(day))
+                .map((b) => {
+                  const s = toMin(b.start)
+                  let e = toMin(b.end)
+                  if (e <= s) e = GRID_TO
+                  return (
+                    <button
+                      key={b.id}
+                      type="button"
+                      className="fdb-week-block"
+                      title={`${b.title} · ${b.start}–${b.end}`}
+                      style={{
+                        top: `${pct(s)}%`,
+                        height: `${Math.max(pct(e) - pct(s), 3)}%`,
+                        background: b.color
+                      }}
+                      onClick={() => onPick(b)}
+                    >
+                      {b.title}
+                    </button>
+                  )
+                })}
+              {day === today && nowMin >= GRID_FROM && <i className="fdb-week-now" style={{ top: `${pct(nowMin)}%` }} />}
+            </div>
           </div>
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 }
@@ -158,13 +213,17 @@ export function RoutinePage() {
   const t = useT()
   const s = useStore((st) => st.settings)
   const update = useStore((st) => st.updateSettings)
+  const cal = useStore((st) => st.calendar)
+  const setPage = useStore((st) => st.setPage)
   const [editing, setEditing] = useState<RoutineBlock | null>(null)
   const isNew = editing ? !s.routines.some((b) => b.id === editing.id) : false
   const { Panel, Button, Toggle, Slider, Select, TextField } = ui
 
   const save = (b: RoutineBlock): void => {
     const exists = s.routines.some((x) => x.id === b.id)
-    void update({ routines: exists ? s.routines.map((x) => (x.id === b.id ? b : x)) : [...s.routines, b] })
+    void update({
+      routines: exists ? s.routines.map((x) => (x.id === b.id ? b : x)) : [...s.routines, b]
+    })
     setEditing(null)
   }
   const remove = (id: string): void => {
@@ -182,8 +241,22 @@ export function RoutinePage() {
         </div>
       </header>
 
-      <Panel title={t('routine.week')} icon="agenda">
-        <WeekGrid blocks={s.routines} onPick={setEditing} />
+      <Panel
+        title={t('routine.week')}
+        icon="agenda"
+        aside={
+          cal.status.connected ? (
+            <span className="fdb-week-legend">
+              <i className="fdb-week-legend-cal" /> {t('routine.fromCalendar')}
+            </span>
+          ) : (
+            <Button size="sm" variant="ghost" icon="agenda" onClick={() => setPage('Settings')}>
+              {t('routine.connectCal')}
+            </Button>
+          )
+        }
+      >
+        <WeekGrid blocks={s.routines} events={cal.events} onPick={setEditing} />
       </Panel>
 
       <Panel
@@ -200,7 +273,15 @@ export function RoutinePage() {
         <p className="fdb-muted fdb-small" style={{ marginTop: 0 }}>
           {t('routine.blocksHint')}
         </p>
-        {editing && <BlockEditor key={editing.id} initial={editing} onSave={save} onCancel={() => setEditing(null)} onDelete={isNew ? undefined : () => remove(editing.id)} />}
+        {editing && (
+          <BlockEditor
+            key={editing.id}
+            initial={editing}
+            onSave={save}
+            onCancel={() => setEditing(null)}
+            onDelete={isNew ? undefined : () => remove(editing.id)}
+          />
+        )}
         {!editing && sorted.length === 0 && <p className="fdb-muted">{t('routine.empty')}</p>}
         {!editing &&
           sorted.map((b) => (
@@ -210,7 +291,11 @@ export function RoutinePage() {
               <span className="fdb-muted">
                 {b.start}–{b.end}
               </span>
-              <span className="fdb-muted fdb-small">{WEEK.filter((d) => b.days.includes(d)).map((d) => t(`day.${d}` as 'day.0')).join(' · ')}</span>
+              <span className="fdb-muted fdb-small">
+                {WEEK.filter((d) => b.days.includes(d))
+                  .map((d) => t(`day.${d}` as 'day.0'))
+                  .join(' · ')}
+              </span>
               <Button size="sm" variant="ghost" icon="editar" title={t('routine.edit')} onClick={() => setEditing(b)} />
             </div>
           ))}
@@ -227,13 +312,19 @@ export function RoutinePage() {
           <Select
             label={t('routine.bedWarn')}
             value={String(s.bedtime.warnMin)}
-            options={[0, 10, 15, 30, 60].map((n) => ({ value: String(n), label: n ? t('routine.bedWarnFmt', { n }) : t('routine.off') }))}
+            options={[0, 10, 15, 30, 60].map((n) => ({
+              value: String(n),
+              label: n ? t('routine.bedWarnFmt', { n }) : t('routine.off')
+            }))}
             onChange={(v) => void update({ bedtime: { ...s.bedtime, warnMin: Number(v) } })}
           />
           <Select
             label={t('routine.bedRepeat')}
             value={String(s.bedtime.repeatMin)}
-            options={[0, 10, 20, 30, 60].map((n) => ({ value: String(n), label: n ? t('routine.minFmt', { n }) : t('routine.off') }))}
+            options={[0, 10, 20, 30, 60].map((n) => ({
+              value: String(n),
+              label: n ? t('routine.minFmt', { n }) : t('routine.off')
+            }))}
             onChange={(v) => void update({ bedtime: { ...s.bedtime, repeatMin: Number(v) } })}
           />
           <p className="fdb-muted fdb-small">{t('routine.bedHint')}</p>

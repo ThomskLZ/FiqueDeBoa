@@ -2,7 +2,9 @@
 // mesma ideia do ActivityWatch). Ociosidade além do limite vira AFK e não conta.
 import { app, powerMonitor } from 'electron'
 import { basename } from 'node:path'
-import { getForeground, isUserBusy } from './win32'
+import { getForeground, isD3DFullscreen, isUserBusy } from './win32'
+import { audibleApps, gamepadIdleSec } from './media'
+import { dateKey, startOfDay } from './format'
 import * as db from './db'
 import { getSettings } from './settings'
 import type { LiveStatus } from '../shared/types'
@@ -24,13 +26,36 @@ interface OpenSpan {
 
 /** Parado assistindo conta até 3 h; depois disso provavelmente dormiu no filme. */
 const WATCH_MAX_SEC = 3 * 3600
-const PLAYER_EXE = /^(vlc|mpv|mpc-hc(64)?|mpc-be(64)?|potplayer(mini)?(64)?|wmplayer|video\.ui|microsoft\.media\.player|stremio|plex|netflix|kodi|obs64)\.exe$/i
-const VIDEO_TITLE = /youtube|netflix|twitch|prime video|disney\+|max\b|hbo|globoplay|crunchyroll|star\+|apple tv|vimeo|kick\.com|spotify.*v[ií]deo/i
+/** De quanto em quanto tempo olhar o som (só quando ninguém mexe há um tempinho). */
+const AUDIO_EVERY_MS = 2000
 
-function isWatching(exePath: string, title: string): boolean {
-  if (isUserBusy()) return true // tela cheia, jogo, apresentação
-  const exe = basename(exePath)
-  return PLAYER_EXE.test(exe) || VIDEO_TITLE.test(title)
+let lastFgAudio = 0
+let lastAudioCheck = 0
+let todayMs = 0
+let todayKey = ''
+
+/** É jogo? Jogo nunca ganha a exceção do vídeo: parado no jogo é ausente. */
+function isGame(exe: string): boolean {
+  if (db.categoryOf(exe) === 'jogo') return true
+  try {
+    return isD3DFullscreen()
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Ninguém mexe no mouse/teclado/controle, mas o app em foco está tocando som (vídeo, aula, filme).
+ * Pausou o vídeo e ficou {limite de ausente} em silêncio: vira ausente, contando desde o silêncio.
+ */
+function watchingNow(now: number, idleSec: number, exe: string | null, thresholdSec: number): boolean {
+  if (!exe || idleSec < 20 || idleSec >= WATCH_MAX_SEC || isGame(exe)) return false
+  if (now - lastAudioCheck >= AUDIO_EVERY_MS) {
+    lastAudioCheck = now
+    const playing = audibleApps()
+    if (playing?.has(exe.toLowerCase())) lastFgAudio = now
+  }
+  return now - lastFgAudio < thresholdSec * 1000
 }
 
 let current: OpenSpan | null = null
@@ -51,6 +76,10 @@ export function onLive(cb: (s: LiveStatus) => void): () => void {
 
 export function getLive(): LiveStatus | null {
   return live
+}
+
+export function getTodayMs(): number {
+  return todayMs
 }
 
 export function getSessionMs(now = Date.now()): number {
@@ -91,7 +120,15 @@ function tick(): void {
     closeCurrent()
     sessionStart = null
   }
+  const prevTick = lastTick || now
   lastTick = now
+
+  // Total do dia: só zera quando o dia vira. Ao abrir o app, retoma do que já está salvo.
+  const day = dateKey(now)
+  if (day !== todayKey) {
+    todayKey = day
+    todayMs = db.dayStats(startOfDay(now), now).totalActiveMs
+  }
 
   if (s.trackingPaused || locked) {
     closeCurrent()
@@ -99,17 +136,16 @@ function tick(): void {
     return
   }
 
-  const idleSec = powerMonitor.getSystemIdleTime()
+  // Controle (gamepad) também conta como mexer no PC.
+  const idleSec = Math.min(powerMonitor.getSystemIdleTime(), gamepadIdleSec(now))
   const threshold = s.afkThresholdSec
   const fg = getForeground()
-
-  // Vendo vídeo/filme ou jogando em tela cheia: sem mexer no mouse, mas não saiu do PC.
-  // Até WATCH_MAX_SEC parado continua contando; depois disso (dormiu no filme) vira ausente.
-  const watching = idleSec >= threshold && idleSec < WATCH_MAX_SEC && isWatching(fg?.exePath ?? '', fg?.title ?? '')
+  const fgExe = fg?.exePath ? basename(fg.exePath) : null
+  const watching = watchingNow(now, idleSec, fgExe, threshold)
 
   if (idleSec >= threshold && !watching) {
-    // AFK retroativo: a ociosidade começou idleSec atrás.
-    const afkStart = now - idleSec * 1000
+    // AFK retroativo: começou quando parou de mexer ou quando o vídeo parou (o que veio depois).
+    const afkStart = Math.max(now - idleSec * 1000, Math.min(lastFgAudio, now))
     if (!current?.afk) {
       if (current) {
         current.end = Math.max(current.start, Math.min(current.end, afkStart))
@@ -138,11 +174,12 @@ function tick(): void {
     open(key, appId, title, false, contiguous ? current!.end : now, now)
   }
   if (sessionStart === null) sessionStart = current!.start
+  todayMs += Math.min(Math.max(now - prevTick, 0), 2 * TICK_MS)
 
-  publish(now, exe, title, appId, false, idleSec)
+  publish(now, exe, title, appId, false, idleSec, watching && idleSec >= threshold)
 }
 
-function publish(now: number, exe: string | null, title: string | null, appId: number | null, afk: boolean, idleSec: number): void {
+function publish(now: number, exe: string | null, title: string | null, appId: number | null, afk: boolean, idleSec: number, watching = false): void {
   live = {
     now,
     exe,
@@ -152,6 +189,9 @@ function publish(now: number, exe: string | null, title: string | null, appId: n
     idleSec,
     sessionMs: getSessionMs(now),
     busy: safeBusy(),
+    todayMs,
+    gaming: !afk && !!exe && isGame(exe),
+    watching,
     trackingPaused: getSettings().trackingPaused
   }
   for (const cb of listeners) cb(live)

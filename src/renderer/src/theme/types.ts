@@ -26,6 +26,7 @@ export type TokenName =
   | 'cat-produtivo'
   | 'cat-neutro'
   | 'cat-distracao'
+  | 'cat-jogo'
   | 'cat-afk'
   | 'radius'
   | 'radius-sm'
@@ -241,9 +242,9 @@ export interface Primitives {
   Hint: ComponentType<HintProps>
 }
 
-export type SlotName = 'Today' | 'Routine' | 'Breaks' | 'ThemeLab' | 'Settings'
+export type SlotName = 'Today' | 'Apps' | 'Routine' | 'Breaks' | 'ThemeLab' | 'Settings'
 
-export type CopyKey = 'tempo-continuo' | 'regra-20' | 'micro-pausa' | 'pausa-longa' | 'dormir' | 'saudacao-manha' | 'saudacao-tarde' | 'saudacao-noite'
+export type CopyKey = 'tempo-continuo' | 'limite-dia' | 'jogo-aviso' | 'jogo-chato' | 'regra-20' | 'micro-pausa' | 'pausa-longa' | 'dormir' | 'saudacao-manha' | 'saudacao-tarde' | 'saudacao-noite'
 
 export interface ThemeDefinition {
   id: string

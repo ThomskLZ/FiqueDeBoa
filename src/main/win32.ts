@@ -32,7 +32,7 @@ export interface ForegroundInfo {
 
 const pathCache = new Map<number, string | null>()
 
-function exePathOf(pid: number): string | null {
+export function exePathOf(pid: number): string | null {
   if (pathCache.has(pid)) return pathCache.get(pid)!
   let result: string | null = null
   const h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
@@ -73,6 +73,13 @@ export function getForeground(): ForegroundInfo | null {
  * true quando o Windows diz que não é hora de incomodar:
  * jogo/app D3D em tela cheia, apresentação, app em tela cheia ou modo silencioso.
  */
+/** Jogo (Direct3D) em tela cheia exclusiva. */
+export function isD3DFullscreen(): boolean {
+  const out = [0]
+  if (SHQueryUserNotificationState(out) !== 0) return false
+  return out[0] === 3
+}
+
 export function isUserBusy(): boolean {
   const out = [0]
   if (SHQueryUserNotificationState(out) !== 0) return false

@@ -21,10 +21,33 @@ const BREAKS: {
   every: [number, number, number]
   duration?: [number, number, number, 's' | 'min']
 }[] = [
-  { kind: 'eyes', icon: 'olho', name: 'notice.eyes', desc: 'breaks.eyesDesc', hint: 'breaks.eyesHint', every: [5, 60, 5], duration: [10, 60, 5, 's'] },
-  { kind: 'micro', icon: 'alongar', name: 'notice.micro', desc: 'breaks.microDesc', hint: 'breaks.microHint', every: [10, 120, 5], duration: [15, 120, 5, 's'] },
-  { kind: 'long', icon: 'pausa', name: 'notice.long', desc: 'breaks.longDesc', hint: 'breaks.longHint', every: [20, 180, 5], duration: [1, 20, 1, 'min'] },
-  { kind: 'continuous', icon: 'sessao', name: 'notice.continuous', desc: 'breaks.contDesc', hint: 'breaks.contHint', every: [30, 240, 15] }
+  {
+    kind: 'eyes',
+    icon: 'olho',
+    name: 'notice.eyes',
+    desc: 'breaks.eyesDesc',
+    hint: 'breaks.eyesHint',
+    every: [5, 60, 5],
+    duration: [10, 60, 5, 's']
+  },
+  {
+    kind: 'micro',
+    icon: 'alongar',
+    name: 'notice.micro',
+    desc: 'breaks.microDesc',
+    hint: 'breaks.microHint',
+    every: [10, 120, 5],
+    duration: [15, 120, 5, 's']
+  },
+  {
+    kind: 'long',
+    icon: 'pausa',
+    name: 'notice.long',
+    desc: 'breaks.longDesc',
+    hint: 'breaks.longHint',
+    every: [20, 180, 5],
+    duration: [1, 20, 1, 'min']
+  }
 ]
 
 export const fmtMin = (m: number): string => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}` : `${m} min`)
@@ -39,7 +62,10 @@ function BreakCard({ row }: { row: (typeof BREAKS)[number] }) {
   const set = (patch: Partial<BreakRule>): void => void update({ breaks: { ...s.breaks, [row.kind]: { ...rule, ...patch } } })
   const unit = row.duration?.[3]
   const summary = row.duration
-    ? t('breaks.summary', { every: fmtMin(rule.everyMin), dur: unit === 'min' ? fmtMin(rule.durationSec / 60) : `${rule.durationSec} s` })
+    ? t('breaks.summary', {
+        every: fmtMin(rule.everyMin),
+        dur: unit === 'min' ? fmtMin(rule.durationSec / 60) : `${rule.durationSec} s`
+      })
     : t('breaks.summaryCont', { every: fmtMin(rule.everyMin) })
 
   return (
@@ -65,7 +91,14 @@ function BreakCard({ row }: { row: (typeof BREAKS)[number] }) {
       {rule.enabled && open && (
         <div className="fdb-break-body fdb-rows">
           <Row label={t('breaks.every')}>
-            <ui.Slider value={rule.everyMin} min={row.every[0]} max={row.every[1]} step={row.every[2]} format={fmtMin} onChange={(everyMin) => set({ everyMin })} />
+            <ui.Slider
+              value={rule.everyMin}
+              min={row.every[0]}
+              max={row.every[1]}
+              step={row.every[2]}
+              format={fmtMin}
+              onChange={(everyMin) => set({ everyMin })}
+            />
           </Row>
           {row.duration && (
             <Row label={t('breaks.lasts')}>
@@ -80,7 +113,14 @@ function BreakCard({ row }: { row: (typeof BREAKS)[number] }) {
             </Row>
           )}
           <Row label={t('breaks.how')} hint={t('breaks.howHint')}>
-            <ui.Select value={rule.style} options={STYLES.map((v) => ({ value: v, label: t(`style.${v}`) }))} onChange={(style) => set({ style: style as NoticeStyle })} />
+            <ui.Select
+              value={rule.style}
+              options={STYLES.map((v) => ({
+                value: v,
+                label: t(`style.${v}`)
+              }))}
+              onChange={(style) => set({ style: style as NoticeStyle })}
+            />
           </Row>
         </div>
       )}
@@ -100,14 +140,26 @@ function Quotas() {
 
   const label = (q: Pick<QuotaRule, 'target' | 'key'>): string =>
     q.target === 'category' ? t('settings.quotaCat', { c: t(`cat.${q.key as Category}`) }) : (apps.find((a) => a.exe === q.key)?.name ?? q.key)
-  const setQuota = (id: string, patch: Partial<QuotaRule>): void => void update({ quotas: quotas.map((q) => (q.id === id ? { ...q, ...patch } : q)) })
+  const setQuota = (id: string, patch: Partial<QuotaRule>): void =>
+    void update({
+      quotas: quotas.map((q) => (q.id === id ? { ...q, ...patch } : q))
+    })
   const add = (): void => {
     const [kind, key] = [target.slice(0, 3), target.slice(4)]
-    const rule: QuotaRule = { id: Math.random().toString(36).slice(2, 10), target: kind === 'cat' ? 'category' : 'app', key, limitMin, enabled: true }
+    const rule: QuotaRule = {
+      id: Math.random().toString(36).slice(2, 10),
+      target: kind === 'cat' ? 'category' : 'app',
+      key,
+      limitMin,
+      enabled: true
+    }
     void update({ quotas: [...quotas, rule] })
   }
   const options = [
-    ...CATS.map((c) => ({ value: `cat:${c}`, label: t('settings.quotaCat', { c: t(`cat.${c}`) }) })),
+    ...CATS.map((c) => ({
+      value: `cat:${c}`,
+      label: t('settings.quotaCat', { c: t(`cat.${c}`) })
+    })),
     ...apps.map((a) => ({ value: `app:${a.exe}`, label: a.name }))
   ]
 
@@ -118,7 +170,13 @@ function Quotas() {
         <Row key={q.id} label={label(q)} description={t('breaks.quotaRow', { t: fmtMin(q.limitMin) })}>
           <ui.Slider value={q.limitMin} min={15} max={480} step={15} format={fmtMin} onChange={(v) => setQuota(q.id, { limitMin: v })} />
           <ui.Toggle checked={q.enabled} onChange={(enabled) => setQuota(q.id, { enabled })} />
-          <ui.Button size="sm" variant="ghost" icon="lixo" title={t('routine.delete')} onClick={() => void update({ quotas: quotas.filter((x) => x.id !== q.id) })} />
+          <ui.Button
+            size="sm"
+            variant="ghost"
+            icon="lixo"
+            title={t('routine.delete')}
+            onClick={() => void update({ quotas: quotas.filter((x) => x.id !== q.id) })}
+          />
         </Row>
       ))}
       <Row label={t('breaks.quotaNew')} wide>
@@ -130,6 +188,81 @@ function Quotas() {
           </ui.Button>
         </div>
       </Row>
+    </Section>
+  )
+}
+
+const hoursFmt = (h: number): string => (Number.isInteger(h) ? `${h}h` : `${Math.floor(h)}h30`)
+
+/** Tempo de PC no dia: aviso de hora em hora + limite máximo. */
+function DayTime() {
+  const { ui } = useTheme()
+  const t = useT()
+  const s = useStore((st) => st.settings)
+  const update = useStore((st) => st.updateSettings)
+  const cont = s.breaks.continuous
+  const setCont = (p: Partial<BreakRule>): void => void update({ breaks: { ...s.breaks, continuous: { ...cont, ...p } } })
+  const lim = s.dayLimit
+  const setLim = (p: Partial<typeof lim>): void => void update({ dayLimit: { ...lim, ...p } })
+  return (
+    <Section title={t('day.title')} icon="sessao" description={t('day.intro')}>
+      <Row label={t('day.hourly')} description={cont.enabled ? t('day.hourlyOn', { n: fmtMin(cont.everyMin) }) : t('breaks.off')} hint={t('day.hourlyHint')}>
+        <ui.Toggle checked={cont.enabled} onChange={(enabled) => setCont({ enabled })} />
+      </Row>
+      {cont.enabled && (
+        <Row label={t('day.every')} wide>
+          <ui.Slider value={cont.everyMin} min={30} max={180} step={15} format={fmtMin} onChange={(everyMin) => setCont({ everyMin })} />
+        </Row>
+      )}
+      <Row label={t('day.limit')} description={lim.enabled ? t('day.limitOn', { h: hoursFmt(lim.hours) }) : t('breaks.off')} hint={t('day.limitHint')}>
+        <ui.Toggle checked={lim.enabled} onChange={(enabled) => setLim({ enabled })} />
+      </Row>
+      {lim.enabled && (
+        <>
+          <Row label={t('day.limitHours')} wide>
+            <ui.Slider value={lim.hours} min={2} max={14} step={0.5} format={hoursFmt} onChange={(hours) => setLim({ hours })} />
+          </Row>
+          <Row label={t('day.repeat')} wide>
+            <ui.Slider value={lim.repeatMin} min={10} max={120} step={5} format={fmtMin} onChange={(repeatMin) => setLim({ repeatMin })} />
+          </Row>
+        </>
+      )}
+    </Section>
+  )
+}
+
+/** Modo game: limite separado, sem pausas no meio do jogo. */
+function GameMode() {
+  const { ui } = useTheme()
+  const t = useT()
+  const s = useStore((st) => st.settings)
+  const update = useStore((st) => st.updateSettings)
+  const setPage = useStore((st) => st.setPage)
+  const g = s.game
+  const set = (p: Partial<typeof g>): void => void update({ game: { ...g, ...p } })
+  return (
+    <Section title={t('game.title')} icon="estrela" description={t('game.intro')}>
+      <Row label={t('game.on')} description={t('game.onDesc')} hint={t('game.hint')}>
+        <ui.Toggle checked={g.enabled} onChange={(enabled) => set({ enabled })} />
+      </Row>
+      {g.enabled && (
+        <>
+          <Row label={t('game.limit')} wide>
+            <ui.Slider value={g.limitHours} min={0.5} max={8} step={0.5} format={hoursFmt} onChange={(limitHours) => set({ limitHours })} />
+          </Row>
+          <Row label={t('game.grace')} description={t('game.graceDesc')} wide>
+            <ui.Slider value={g.graceMin} min={5} max={90} step={5} format={fmtMin} onChange={(graceMin) => set({ graceMin })} />
+          </Row>
+          <Row label={t('game.nag')} wide>
+            <ui.Slider value={g.nagEveryMin} min={5} max={60} step={5} format={fmtMin} onChange={(nagEveryMin) => set({ nagEveryMin })} />
+          </Row>
+          <Row label={t('game.which')} description={t('game.whichDesc')}>
+            <ui.Button size="sm" icon="app" onClick={() => setPage('Apps')}>
+              {t('game.pick')}
+            </ui.Button>
+          </Row>
+        </>
+      )}
     </Section>
   )
 }
@@ -159,6 +292,10 @@ export function BreaksPage() {
         ))}
       </Section>
 
+      <DayTime />
+
+      <GameMode />
+
       <Quotas />
 
       <Section title={t('settings.mascot')} icon="estrela" description={t('breaks.mascotIntro')}>
@@ -173,7 +310,14 @@ export function BreaksPage() {
           />
         </Row>
         <Row label={t('breaks.mascotGap')} hint={t('settings.mascotHint')}>
-          <ui.Slider value={s.buddy.minGapMin} min={10} max={120} step={5} format={fmtMin} onChange={(minGapMin) => void update({ buddy: { ...s.buddy, minGapMin } })} />
+          <ui.Slider
+            value={s.buddy.minGapMin}
+            min={10}
+            max={120}
+            step={5}
+            format={fmtMin}
+            onChange={(minGapMin) => void update({ buddy: { ...s.buddy, minGapMin } })}
+          />
         </Row>
       </Section>
     </div>

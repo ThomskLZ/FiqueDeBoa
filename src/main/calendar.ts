@@ -236,12 +236,20 @@ const ICAL_RE = /^https:\/\/calendar\.google\.com\/calendar\/ical\/[^/\s]+\/[^/\
 
 const text = (v: unknown): string => (typeof v === 'string' ? v : v && typeof v === 'object' && 'val' in v ? String((v as { val: unknown }).val) : '')
 
+/** A Rotina mostra a semana: busca de segunda desta semana até o fim da próxima. */
+const RANGE_MS = 14 * 86_400_000
+function weekStart(): number {
+  const d = new Date(startOfDay())
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+  return d.getTime()
+}
+
 async function fetchIcal(url: string): Promise<CalendarEvent[]> {
   const res = await fetch(url)
   if (!res.ok) throw new Error(res.status === 404 ? 'ical-404' : `HTTP ${res.status}`)
   const data = ical.sync.parseICS(await res.text())
-  const from = new Date(startOfDay())
-  const to = new Date(from.getTime() + 3 * 86_400_000)
+  const from = new Date(weekStart())
+  const to = new Date(from.getTime() + RANGE_MS)
   const out: CalendarEvent[] = []
   for (const item of Object.values(data)) {
     if (!item || item.type !== 'VEVENT') continue
@@ -308,13 +316,13 @@ export async function sync(): Promise<CalendarStatus> {
   }
   if (!loadRefresh()) return status
   try {
-    const from = startOfDay()
+    const from = weekStart()
     const params = new URLSearchParams({
       timeMin: new Date(from).toISOString(),
-      timeMax: new Date(from + 3 * 86_400_000).toISOString(),
+      timeMax: new Date(from + RANGE_MS).toISOString(),
       singleEvents: 'true',
       orderBy: 'startTime',
-      maxResults: '100'
+      maxResults: '250'
     })
     const data = await api<{ items?: GEvent[] }>(`/calendars/primary/events?${params}`)
     events = (data.items ?? []).map(parse).filter((e): e is CalendarEvent => !!e)

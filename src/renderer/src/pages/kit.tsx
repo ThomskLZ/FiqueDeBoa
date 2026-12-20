@@ -31,12 +31,13 @@ export function Row({ label, description, hint, children, wide }: { label: React
   )
 }
 
-export function PageHead({ kicker, title, aside }: { kicker: string; title: string; aside?: ReactNode }) {
+export function PageHead({ kicker, title, sub, aside }: { kicker: string; title: string; sub?: string; aside?: ReactNode }) {
   return (
     <header className="fdb-hero">
       <div>
         <div className="fdb-hero-date">{kicker}</div>
         <h1 className="fdb-hero-title">{title}</h1>
+        {sub && <p className="fdb-hero-sub">{sub}</p>}
       </div>
       {aside}
     </header>

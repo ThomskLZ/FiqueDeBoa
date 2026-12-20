@@ -20,11 +20,13 @@ const ICONS: IconName[] = [
   'hoje', 'lab', 'config', 'pausa', 'olho', 'agua', 'relogio', 'sessao', 'app', 'foco', 'dormir',
   'som', 'mudo', 'check', 'fechar', 'minimizar', 'play', 'tema', 'sol', 'lua', 'alongar', 'estrela'
 ]
-const PREVIEWS: { kind: PreviewKind; icon: IconName; label: 'lab.toast' | 'lab.eyes' | 'lab.full' | 'lab.sleep' }[] = [
+const PREVIEWS: { kind: PreviewKind; icon: IconName; label: MessageKey; vars?: Record<string, string> }[] = [
   { kind: 'continuous', icon: 'sessao', label: 'lab.toast' },
   { kind: 'eyes', icon: 'olho', label: 'lab.eyes' },
   { kind: 'long', icon: 'alongar', label: 'lab.full' },
-  { kind: 'sleep', icon: 'dormir', label: 'lab.sleep' }
+  { kind: 'sleep', icon: 'dormir', label: 'lab.sleep' },
+  { kind: 'daylimit', icon: 'limite', label: 'notice.dayLimitName', vars: { limite: '6h' } },
+  { kind: 'game', icon: 'estrela', label: 'notice.gameName', vars: { fase: 'nag' } }
 ]
 const REAL: { kind: NoticeKind; icon: IconName; level?: NoticeLevel }[] = [
   { kind: 'continuous', icon: 'sessao', level: 'toast' },
@@ -38,7 +40,9 @@ const REMINDERS: { kind: NoticeKind; icon: IconName; label: MessageKey }[] = [
   { kind: 'calendar', icon: 'agenda', label: 'notice.calendarName' },
   { kind: 'focus', icon: 'foco', label: 'notice.focus' },
   { kind: 'quota', icon: 'limite', label: 'notice.quotaName' },
-  { kind: 'bedtime', icon: 'dormir', label: 'notice.sleep' }
+  { kind: 'bedtime', icon: 'dormir', label: 'notice.sleep' },
+  { kind: 'daylimit', icon: 'limite', label: 'notice.dayLimitName' },
+  { kind: 'game', icon: 'estrela', label: 'notice.gameName' }
 ]
 
 /** Palco do mascote: escolhe o pacote e dispara cada estado. */
@@ -113,8 +117,8 @@ export function ThemeLabPage() {
     setPreview({ kind: 'none' })
   }
 
-  const fire = (kind: PreviewKind): void => {
-    const content = noticeContent(kind, kind === 'long' ? 300 : 20, vars, t, copy)
+  const fire = (kind: PreviewKind, extra?: Record<string, string>): void => {
+    const content = noticeContent(kind, kind === 'long' ? 300 : 20, { ...vars, ...extra }, t, copy)
     play(content.level === 'overlay' ? 'break-start' : 'toast')
     setPreview({ kind: 'notice', content })
     clearTimeout(hideTimer.current)
@@ -170,7 +174,7 @@ export function ThemeLabPage() {
         aside={
           <div className="fdb-row">
             {PREVIEWS.map((p) => (
-              <Button key={p.kind} size="sm" icon={p.icon} onClick={() => fire(p.kind)}>
+              <Button key={p.kind} size="sm" icon={p.icon} onClick={() => fire(p.kind, p.vars)}>
                 {t(p.label)}
               </Button>
             ))}
@@ -216,6 +220,7 @@ export function ThemeLabPage() {
               title={preview.content.title}
               body={preview.content.body}
               countdownSec={preview.content.countdownSec}
+              actions={preview.content.extra ? [{ label: preview.content.extra.label, onClick: close }] : undefined}
               onDismiss={close}
             />
           )}

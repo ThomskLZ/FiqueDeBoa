@@ -74,9 +74,27 @@ function ToastView() {
         { label: t('action.snooze'), onClick: () => finish('snooze') }
       ]
     : content.okOnly
-      ? [{ label: t('action.ok'), primary: true, onClick: () => finish('done') }]
+      ? [
+          {
+            label: t('action.ok'),
+            primary: true,
+            onClick: () => finish('done')
+          },
+          ...(content.extra
+            ? [
+                {
+                  label: content.extra.label,
+                  onClick: () => finish(content.extra!.result)
+                }
+              ]
+            : [])
+        ]
       : [
-          { label: t('action.go'), primary: true, onClick: () => finish('done') },
+          {
+            label: t('action.go'),
+            primary: true,
+            onClick: () => finish('done')
+          },
           { label: t('action.later'), onClick: () => finish('dismiss') }
         ]
 
@@ -91,11 +109,7 @@ function ToastView() {
   }
 
   return (
-    <div
-      className={`fdb-notice-toast ${leaving ? 'leaving' : ''}`}
-      onMouseEnter={() => (hover.current = true)}
-      onMouseLeave={() => (hover.current = false)}
-    >
+    <div className={`fdb-notice-toast ${leaving ? 'leaving' : ''}`} onMouseEnter={() => (hover.current = true)} onMouseLeave={() => (hover.current = false)}>
       <ui.ToastFrame icon={phase === 'done' ? 'check' : content.icon} title={title} body={body} actions={actions} />
     </div>
   )
@@ -149,6 +163,16 @@ function OverlayView() {
         title={done ? t('notice.done') : content.title}
         body={done ? undefined : content.body}
         countdownSec={done ? undefined : content.countdownSec}
+        actions={
+          !done && content.extra
+            ? [
+                {
+                  label: content.extra.label,
+                  onClick: () => finish(content.extra!.result)
+                }
+              ]
+            : undefined
+        }
         onDismiss={() => finish('dismiss')}
       />
     </div>

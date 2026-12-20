@@ -81,9 +81,6 @@ export function SettingsPage() {
         <Row label={t('set.afk')} hint={t('set.afkHint')}>
           <ui.Slider value={Math.round(s.afkThresholdSec / 60)} min={1} max={15} format={(v) => t('settings.afkFmt', { n: v })} onChange={(v) => void update({ afkThresholdSec: v * 60 })} />
         </Row>
-        <Row label={t('settings.goalLabel')} hint={t('settings.goalHint')}>
-          <ui.Slider value={s.dailyGoalMin / 60} min={2} max={14} step={0.5} format={(v) => `${v}h`} onChange={(v) => void update({ dailyGoalMin: Math.round(v * 60) })} />
-        </Row>
         <Row label={t('settings.pauseTracking')} description={t('set.pauseDesc')}>
           <ui.Toggle checked={s.trackingPaused} onChange={(trackingPaused) => void update({ trackingPaused })} />
         </Row>

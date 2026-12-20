@@ -1,6 +1,7 @@
 // Tipos compartilhados entre o processo principal, o preload e a interface.
 
-export type Category = 'produtivo' | 'neutro' | 'distracao'
+export type Category = 'produtivo' | 'neutro' | 'distracao' | 'jogo'
+export const CATEGORIES: Category[] = ['produtivo', 'neutro', 'distracao', 'jogo']
 
 export type Locale = 'pt-BR' | 'en'
 export type LanguageSetting = 'auto' | Locale
@@ -8,7 +9,7 @@ export type LanguageSetting = 'auto' | Locale
 /** Pausas do agendador (contam tempo de uso ativo). */
 export type BreakKind = 'eyes' | 'micro' | 'long' | 'continuous'
 /** Todo tipo de aviso: pausas + lembretes de horário, foco e limites. */
-export type NoticeKind = BreakKind | 'routine' | 'bedtime' | 'calendar' | 'focus' | 'quota'
+export type NoticeKind = BreakKind | 'routine' | 'bedtime' | 'calendar' | 'focus' | 'quota' | 'daylimit' | 'game'
 export const BREAK_KINDS: BreakKind[] = ['eyes', 'micro', 'long', 'continuous']
 
 export interface BreakRule {
@@ -27,7 +28,7 @@ export const DEFAULT_BREAKS: BreakRules = {
   eyes: { enabled: true, everyMin: 20, durationSec: 20, style: 'auto' },
   micro: { enabled: true, everyMin: 45, durationSec: 30, style: 'auto' },
   long: { enabled: true, everyMin: 60, durationSec: 300, style: 'auto' },
-  continuous: { enabled: true, everyMin: 90, durationSec: 0, style: 'auto' }
+  continuous: { enabled: true, everyMin: 60, durationSec: 0, style: 'auto' }
 }
 
 export interface Settings {
@@ -50,6 +51,8 @@ export interface Settings {
   routines: RoutineBlock[]
   bedtime: BedtimeSettings
   focus: FocusSettings
+  dayLimit: DayLimitSettings
+  game: GameSettings
   quotas: QuotaRule[]
   calendar: CalendarSettings
 }
@@ -94,6 +97,25 @@ export interface QuotaRule {
   key: string
   limitMin: number
   enabled: boolean
+}
+
+/** Limite de tempo de PC no dia (soma de tudo). Ao passar, tela cheia de tempos em tempos. Nunca trava. */
+export interface DayLimitSettings {
+  enabled: boolean
+  hours: number
+  /** Depois do limite, repete a cada X min (a não ser que você peça "me deixa hoje"). */
+  repeatMin: number
+}
+
+/** Modo game: sem pausas curtas no meio do jogo; limite próprio só para jogo. */
+export interface GameSettings {
+  enabled: boolean
+  /** Horas de jogo por dia antes do aviso discreto no canto. */
+  limitHours: number
+  /** Minutos depois do aviso discreto até começar a tela cheia. */
+  graceMin: number
+  /** Depois disso, tela cheia a cada X min. */
+  nagEveryMin: number
 }
 
 export interface CalendarSettings {
@@ -169,6 +191,8 @@ export const DEFAULT_SETTINGS: Settings = {
   routines: [],
   bedtime: { enabled: false, time: '23:30', days: [0, 1, 2, 3, 4, 5, 6], warnMin: 30, repeatMin: 20 },
   focus: { focusMin: 25, breakMin: 5, nudge: true, nudgeAfterSec: 30 },
+  dayLimit: { enabled: true, hours: 6, repeatMin: 30 },
+  game: { enabled: true, limitHours: 2, graceMin: 30, nagEveryMin: 10 },
   quotas: [],
   calendar: { enabled: false, clientId: '', clientSecret: '', leadMin: 10, busyHolds: true }
 }
@@ -184,6 +208,12 @@ export interface LiveStatus {
   sessionMs: number
   /** Jogo, tela cheia ou apresentação: segurar avisos. */
   busy: boolean
+  /** Tempo de PC de hoje (soma de tudo, pausas não contam). Só zera quando o dia vira. */
+  todayMs: number
+  /** Jogando agora (app da categoria Jogo ou jogo em tela cheia). */
+  gaming: boolean
+  /** Ninguém mexe, mas tem vídeo tocando no app em foco: continua contando. */
+  watching: boolean
   trackingPaused: boolean
   /** Próxima pausa (a que vence primeiro) e quanto falta. */
   nextBreak?: { kind: BreakKind; inMs: number } | null
@@ -240,7 +270,8 @@ export interface Notice {
   primary?: boolean
 }
 
-export type NoticeResult = 'done' | 'snooze' | 'dismiss' | 'ignored'
+/** 'leave-me' = "me deixa em paz hoje": esse tipo de aviso some até o dia virar. */
+export type NoticeResult = 'done' | 'snooze' | 'dismiss' | 'ignored' | 'leave-me'
 
 export interface UpdateState {
   status: 'idle' | 'dev' | 'checking' | 'latest' | 'available' | 'downloading' | 'ready' | 'error'

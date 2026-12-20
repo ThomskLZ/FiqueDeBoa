@@ -229,6 +229,7 @@ button.fdb-badge { cursor: pointer; }
 .fdb-timeline-seg.cat-produtivo { background: var(--fdb-cat-produtivo); }
 .fdb-timeline-seg.cat-neutro { background: var(--fdb-cat-neutro); }
 .fdb-timeline-seg.cat-distracao { background: var(--fdb-cat-distracao); }
+.fdb-timeline-seg.cat-jogo { background: var(--fdb-cat-jogo); }
 .fdb-timeline-seg.cat-afk { background: var(--fdb-cat-afk); }
 .fdb-timeline-now { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--fdb-ink); }
 .fdb-timeline-hours { position: relative; height: 18px; margin-top: 4px; font-size: 11px; color: var(--fdb-ink-soft); }

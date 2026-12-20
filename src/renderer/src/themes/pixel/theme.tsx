@@ -208,6 +208,7 @@ const theme: ThemeDefinition = {
     'cat-produtivo': '#3ec7a8',
     'cat-neutro': '#a99bff',
     'cat-distracao': '#e8343a',
+    'cat-jogo': '#8a4fd8',
     'cat-afk': 'transparent',
     radius: '0px',
     'radius-sm': '0px',

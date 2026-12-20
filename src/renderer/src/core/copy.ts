@@ -5,11 +5,10 @@ import type { CopyKey } from '../theme/types'
 
 export const DEFAULT_COPY: Record<Locale, Record<CopyKey, string[]>> = {
   'pt-BR': {
-    'tempo-continuo': [
-      'Já são {tempo} seguidos. Bora levantar um pouco?',
-      '{tempo} de PC direto. Água, alongamento, janela.',
-      'Você tá há {tempo} sem parar. Respira.'
-    ],
+    'tempo-continuo': ['Você já tá há {tempo} no PC hoje.', '{tempo} de PC hoje. Tá contando, viu?', 'Hoje já foram {tempo} de tela.'],
+    'limite-dia': ['EI! {tempo} de PC hoje. Chega, vai viver!', 'Deu, filho. {tempo} de tela. Desliga e vai lá fora.', '{tempo} hoje. O mundo lá fora tá te esperando.'],
+    'jogo-aviso': ['{tempo} de jogo hoje. Fecha essa partida e vai descansar?', 'Bateu o limite de jogo: {tempo}.'],
+    'jogo-chato': ['Ainda jogando? Já são {tempo}!', 'Desliga esse jogo, vai! {tempo} hoje.', 'GAME OVER de verdade: {tempo} de jogo.'],
     'regra-20': [
       'Olha pra algo a 6 metros por 20 segundos.',
       'Descansa a vista: 20 segundos olhando longe.',
@@ -23,11 +22,10 @@ export const DEFAULT_COPY: Record<Locale, Record<CopyKey, string[]>> = {
     'saudacao-noite': ['Boa noite.', 'Boa noite. Pega leve.']
   },
   en: {
-    'tempo-continuo': [
-      "That's {tempo} straight. How about getting up for a bit?",
-      '{tempo} at the PC. Water, stretch, window.',
-      "You've been at it for {tempo}. Breathe."
-    ],
+    'tempo-continuo': ["You've been at the PC for {tempo} today.", '{tempo} of PC today. Just so you know.', "That's {tempo} of screen time today."],
+    'limite-dia': ['HEY! {tempo} on the PC today. Enough, go live!', "That's it. {tempo} of screen. Shut it down and go outside.", '{tempo} today. The world out there is waiting.'],
+    'jogo-aviso': ['{tempo} of gaming today. Finish this match and rest?', 'Game limit reached: {tempo}.'],
+    'jogo-chato': ['Still playing? {tempo} already!', 'Turn that game off! {tempo} today.', 'Real GAME OVER: {tempo} of gaming.'],
     'regra-20': [
       'Look at something 20 feet away for 20 seconds.',
       'Rest your eyes: 20 seconds looking far away.',

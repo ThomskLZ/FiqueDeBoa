@@ -11,14 +11,18 @@ const SAMPLES: Record<'pt-BR' | 'en', Record<Exclude<NoticeKind, BreakKind>, { l
     bedtime: { level: 'overlay', vars: { fase: 'now', hora: '23:30' } },
     calendar: { level: 'buddy', vars: { evento: 'Reunião de design', hora: '15:00', min: '10' } },
     focus: { level: 'buddy', vars: { fase: 'nudge', app: 'YouTube', min: '12' } },
-    quota: { level: 'toast', vars: { app: 'Discord', alvo: 'app', tempo: '1h 05m', limite: '1h 00m' } }
+    quota: { level: 'toast', vars: { app: 'Discord', alvo: 'app', tempo: '1h 05m', limite: '1h 00m' } },
+    daylimit: { level: 'overlay', vars: { tempo: '6h 12m', limite: '6h' } },
+    game: { level: 'overlay', vars: { fase: 'nag', tempo: '2h 40m' } }
   },
   en: {
     routine: { level: 'buddy', vars: { fase: 'end', bloco: 'Study', proximo: 'Walk', hora: '6:00 PM' } },
     bedtime: { level: 'overlay', vars: { fase: 'now', hora: '11:30 PM' } },
     calendar: { level: 'buddy', vars: { evento: 'Design review', hora: '3:00 PM', min: '10' } },
     focus: { level: 'buddy', vars: { fase: 'nudge', app: 'YouTube', min: '12' } },
-    quota: { level: 'toast', vars: { app: 'Discord', alvo: 'app', tempo: '1h 05m', limite: '1h 00m' } }
+    quota: { level: 'toast', vars: { app: 'Discord', alvo: 'app', tempo: '1h 05m', limite: '1h 00m' } },
+    daylimit: { level: 'overlay', vars: { tempo: '6h 12m', limite: '6h' } },
+    game: { level: 'overlay', vars: { fase: 'nag', tempo: '2h 40m' } }
   }
 }
 

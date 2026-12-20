@@ -33,6 +33,7 @@ const theme: ThemeDefinition = {
     'cat-produtivo': '#7cc79a',
     'cat-neutro': '#6d6357',
     'cat-distracao': '#f08a5d',
+    'cat-jogo': '#b3a3f0',
     shadow: '0 1px 2px rgba(0,0,0,.3), 0 16px 36px -12px rgba(0,0,0,.55)',
     'shadow-press': '0 1px 2px rgba(0,0,0,.4)'
   }

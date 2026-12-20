@@ -22,6 +22,8 @@ export interface NoticeContent {
   countGesture?: MascotState
   /** Só um botão ("Valeu"): lembretes que não pedem decisão. */
   okOnly?: boolean
+  /** Botão extra, ex.: "me deixa em paz hoje". */
+  extra?: { label: string; result: 'leave-me' | 'snooze' }
 }
 
 type T = (key: MessageKey, vars?: Record<string, string | number>) => string
@@ -30,11 +32,66 @@ type Copy = (key: CopyKey) => string[]
 export function noticeContent(kind: PreviewKind, durationSec: number, vars: Record<string, string>, t: T, copy: Copy): NoticeContent {
   switch (kind) {
     case 'eyes':
-      return { level: 'toast', icon: 'olho', title: t('notice.eyes'), body: pickCopy(copy('regra-20'), vars), countdownSec: durationSec, gesture: 'point', countGesture: 'idle' }
+      return {
+        level: 'toast',
+        icon: 'olho',
+        title: t('notice.eyes'),
+        body: pickCopy(copy('regra-20'), vars),
+        countdownSec: durationSec,
+        gesture: 'point',
+        countGesture: 'idle'
+      }
     case 'micro':
-      return { level: 'toast', icon: 'alongar', title: t('notice.micro'), body: pickCopy(copy('micro-pausa'), vars), countdownSec: durationSec, gesture: 'stretch', countGesture: 'stretch' }
+      return {
+        level: 'toast',
+        icon: 'alongar',
+        title: t('notice.micro'),
+        body: pickCopy(copy('micro-pausa'), vars),
+        countdownSec: durationSec,
+        gesture: 'stretch',
+        countGesture: 'stretch'
+      }
     case 'continuous':
-      return { level: 'toast', icon: 'sessao', title: pickCopy(copy('tempo-continuo'), vars), body: t('notice.continuousBody'), gesture: 'point' }
+      return {
+        level: 'toast',
+        icon: 'sessao',
+        title: pickCopy(copy('tempo-continuo'), vars),
+        body: t('notice.continuousBody'),
+        gesture: 'point',
+        okOnly: true
+      }
+
+    case 'daylimit':
+      return {
+        level: 'overlay',
+        icon: 'limite',
+        kicker: t('notice.dayLimit', vars),
+        title: pickCopy(copy('limite-dia'), vars),
+        body: t('notice.dayLimitBody', vars),
+        gesture: 'point',
+        extra: { label: t('notice.leaveMeDay'), result: 'leave-me' }
+      }
+
+    case 'game':
+      if (vars.fase === 'nag')
+        return {
+          level: 'overlay',
+          icon: 'limite',
+          kicker: t('notice.gameNag', vars),
+          title: pickCopy(copy('jogo-chato'), vars),
+          body: t('notice.gameNagBody', vars),
+          gesture: 'point',
+          extra: { label: t('notice.leaveMeGame'), result: 'leave-me' }
+        }
+      return {
+        level: 'toast',
+        icon: 'limite',
+        title: pickCopy(copy('jogo-aviso'), vars),
+        body: t('notice.gameWarnBody', vars),
+        gesture: 'point',
+        okOnly: true,
+        extra: { label: t('notice.leaveMeShort'), result: 'leave-me' }
+      }
     case 'long':
       return {
         level: 'overlay',
@@ -47,11 +104,34 @@ export function noticeContent(kind: PreviewKind, durationSec: number, vars: Reco
         countGesture: 'stretch'
       }
     case 'sleep':
-      return { level: 'overlay', icon: 'dormir', kicker: t('notice.sleep'), title: pickCopy(copy('dormir'), vars), body: t('notice.sleepBody'), gesture: 'yawn' }
+      return {
+        level: 'overlay',
+        icon: 'dormir',
+        kicker: t('notice.sleep'),
+        title: pickCopy(copy('dormir'), vars),
+        body: t('notice.sleepBody'),
+        gesture: 'yawn'
+      }
 
     case 'routine':
-      if (vars.fase === 'before') return { level: 'toast', icon: 'rotina', title: t('notice.routineSoon', vars), body: t('notice.routineSoonBody', vars), gesture: 'point', okOnly: true }
-      if (vars.fase === 'start') return { level: 'toast', icon: 'rotina', title: t('notice.routineStart', vars), body: t('notice.routineStartBody', vars), gesture: 'celebrate', okOnly: true }
+      if (vars.fase === 'before')
+        return {
+          level: 'toast',
+          icon: 'rotina',
+          title: t('notice.routineSoon', vars),
+          body: t('notice.routineSoonBody', vars),
+          gesture: 'point',
+          okOnly: true
+        }
+      if (vars.fase === 'start')
+        return {
+          level: 'toast',
+          icon: 'rotina',
+          title: t('notice.routineStart', vars),
+          body: t('notice.routineStartBody', vars),
+          gesture: 'celebrate',
+          okOnly: true
+        }
       return {
         level: 'toast',
         icon: 'rotina',
@@ -62,9 +142,32 @@ export function noticeContent(kind: PreviewKind, durationSec: number, vars: Reco
       }
 
     case 'bedtime':
-      if (vars.fase === 'now') return { level: 'overlay', icon: 'dormir', kicker: t('notice.sleep'), title: pickCopy(copy('dormir'), vars), body: t('notice.sleepBody'), gesture: 'yawn' }
-      if (vars.fase === 'late') return { level: 'toast', icon: 'dormir', title: t('notice.bedLate', vars), body: t('notice.bedLateBody', vars), gesture: 'yawn', okOnly: true }
-      return { level: 'toast', icon: 'dormir', title: t('notice.bedSoon', vars), body: t('notice.bedSoonBody'), gesture: 'yawn', okOnly: true }
+      if (vars.fase === 'now')
+        return {
+          level: 'overlay',
+          icon: 'dormir',
+          kicker: t('notice.sleep'),
+          title: pickCopy(copy('dormir'), vars),
+          body: t('notice.sleepBody'),
+          gesture: 'yawn'
+        }
+      if (vars.fase === 'late')
+        return {
+          level: 'toast',
+          icon: 'dormir',
+          title: t('notice.bedLate', vars),
+          body: t('notice.bedLateBody', vars),
+          gesture: 'yawn',
+          okOnly: true
+        }
+      return {
+        level: 'toast',
+        icon: 'dormir',
+        title: t('notice.bedSoon', vars),
+        body: t('notice.bedSoonBody'),
+        gesture: 'yawn',
+        okOnly: true
+      }
 
     case 'calendar':
       return {
@@ -77,11 +180,40 @@ export function noticeContent(kind: PreviewKind, durationSec: number, vars: Reco
       }
 
     case 'focus':
-      if (vars.fase === 'break') return { level: 'toast', icon: 'foco', title: t('notice.focusBreak'), body: t('notice.focusBreakBody', vars), gesture: 'celebrate', okOnly: true }
-      if (vars.fase === 'back') return { level: 'toast', icon: 'foco', title: t('notice.focusBack'), body: t('notice.focusBackBody'), gesture: 'point' }
-      return { level: 'toast', icon: 'foco', title: t('notice.focusNudge', vars), body: t('notice.focusNudgeBody', vars), gesture: 'point', okOnly: true }
+      if (vars.fase === 'break')
+        return {
+          level: 'toast',
+          icon: 'foco',
+          title: t('notice.focusBreak'),
+          body: t('notice.focusBreakBody', vars),
+          gesture: 'celebrate',
+          okOnly: true
+        }
+      if (vars.fase === 'back')
+        return {
+          level: 'toast',
+          icon: 'foco',
+          title: t('notice.focusBack'),
+          body: t('notice.focusBackBody'),
+          gesture: 'point'
+        }
+      return {
+        level: 'toast',
+        icon: 'foco',
+        title: t('notice.focusNudge', vars),
+        body: t('notice.focusNudgeBody', vars),
+        gesture: 'point',
+        okOnly: true
+      }
 
     case 'quota':
-      return { level: 'toast', icon: 'limite', title: t('notice.quota', vars), body: t('notice.quotaBody', vars), gesture: 'point', okOnly: true }
+      return {
+        level: 'toast',
+        icon: 'limite',
+        title: t('notice.quota', vars),
+        body: t('notice.quotaBody', vars),
+        gesture: 'point',
+        okOnly: true
+      }
   }
 }

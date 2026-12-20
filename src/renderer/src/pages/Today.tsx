@@ -10,8 +10,18 @@ import { useT, type MessageKey } from '../i18n'
 import type { BreakKind, Category } from '../../../shared/types'
 import type { Tone } from '../theme/types'
 
-const CAT_TONE: Record<Category, Tone> = { produtivo: 'fresh', neutro: 'calm', distracao: 'accent' }
-const NEXT_CAT: Record<Category, Category> = { produtivo: 'neutro', neutro: 'distracao', distracao: 'produtivo' }
+const CAT_TONE: Record<Category, Tone> = {
+  produtivo: 'fresh',
+  neutro: 'calm',
+  distracao: 'accent',
+  jogo: 'pop'
+}
+const NEXT_CAT: Record<Category, Category> = {
+  produtivo: 'neutro',
+  neutro: 'distracao',
+  distracao: 'jogo',
+  jogo: 'produtivo'
+}
 
 function LiveChip() {
   const { ui } = useTheme()
@@ -26,6 +36,12 @@ function LiveChip() {
   } else if (live.afk) {
     text = t('live.away')
     tone = 'calm'
+  } else if (live.gaming) {
+    text = `${text} · ${t('live.gaming')}`
+    tone = 'pop'
+  } else if (live.watching) {
+    text = `${text} · ${t('live.watching')}`
+    tone = 'cool'
   } else if (live.busy) {
     text = `${text} · ${t('live.busy')}`
     tone = 'cool'
@@ -90,7 +106,11 @@ function NextCard() {
   const now = useNow(30_000)
   const [mockEv] = useState(() => (mock ? mockEvents() : []))
   const items = buildAgenda(settings, mock ? mockEv : events, now).slice(0, 6)
-  const ICON = { routine: 'rotina', calendar: 'agenda', bedtime: 'dormir' } as const
+  const ICON = {
+    routine: 'rotina',
+    calendar: 'agenda',
+    bedtime: 'dormir'
+  } as const
   return (
     <ui.Panel title={t('today.next')} icon="agenda">
       {items.length === 0 && <p className="fdb-muted">{t('today.nextEmpty')}</p>}
@@ -101,13 +121,13 @@ function NextCard() {
             <span className="fdb-agenda-time">
               {i.allDay ? '—' : i.source === 'bedtime' ? fmtClock(i.start, locale) : `${fmtClock(i.start, locale)}–${fmtClock(i.end, locale)}`}
             </span>
-            <i style={{ background: i.color ?? (i.source === 'calendar' ? 'var(--fdb-tone-cool)' : 'var(--fdb-surface-2)') }} />
+            <i
+              style={{
+                background: i.color ?? (i.source === 'calendar' ? 'var(--fdb-tone-cool)' : 'var(--fdb-surface-2)')
+              }}
+            />
             <b>{i.source === 'bedtime' ? t('today.bedtime') : i.title}</b>
-            {current ? (
-              <ui.Badge tone="accent">{t('today.now')}</ui.Badge>
-            ) : (
-              <ui.Icon name={ICON[i.source]} size={16} />
-            )}
+            {current ? <ui.Badge tone="accent">{t('today.now')}</ui.Badge> : <ui.Icon name={ICON[i.source]} size={16} />}
           </div>
         )
       })}
@@ -133,7 +153,12 @@ function BigDuration({ ms }: { ms: number }) {
   )
 }
 
-const BREAK_NAME: Record<BreakKind, MessageKey> = { eyes: 'notice.eyes', micro: 'notice.micro', long: 'notice.long', continuous: 'notice.continuous' }
+const BREAK_NAME: Record<BreakKind, MessageKey> = {
+  eyes: 'notice.eyes',
+  micro: 'notice.micro',
+  long: 'notice.long',
+  continuous: 'notice.continuous'
+}
 
 function NowCard({ sessionMs }: { sessionMs: number }) {
   const { ui } = useTheme()
@@ -147,8 +172,18 @@ function NowCard({ sessionMs }: { sessionMs: number }) {
   const mins = nb ? Math.ceil(nb.inMs / 60_000) : 0
   let line: ReactNode = t('today.noBreaks')
   if (muted) line = t('today.mutedLine')
-  else if (nb && nb.inMs <= 0) line = <>{t('today.breakDue')} <b>{t(BREAK_NAME[nb.kind])}</b></>
-  else if (nb) line = <>{t('today.nextBreakIs')} <b>{t('today.nextBreakIn', { nome: t(BREAK_NAME[nb.kind]), min: mins })}</b></>
+  else if (nb && nb.inMs <= 0)
+    line = (
+      <>
+        {t('today.breakDue')} <b>{t(BREAK_NAME[nb.kind])}</b>
+      </>
+    )
+  else if (nb)
+    line = (
+      <>
+        {t('today.nextBreakIs')} <b>{t('today.nextBreakIn', { nome: t(BREAK_NAME[nb.kind]), min: mins })}</b>
+      </>
+    )
 
   return (
     <ui.Panel className="fdb-now" tone="warm">
@@ -183,6 +218,7 @@ export function TodayPage() {
   const { ui, copy, locale } = useTheme()
   const t = useT()
   const today = useToday()
+  const setPage = useStore((st) => st.setPage)
   const now = useNow(30_000)
   const mock = useStore((s) => s.mock)
   const [catOverride, setCatOverride] = useState<Record<string, Category>>({})
@@ -241,7 +277,7 @@ export function TodayPage() {
           <Panel title={t('today.timeline')} icon="relogio">
             <Timeline segments={today.timeline} from={from} to={to} now={Date.now()} />
             <div className="fdb-legend">
-              {(['produtivo', 'neutro', 'distracao'] as Category[]).map((c) => (
+              {(['produtivo', 'neutro', 'distracao', 'jogo'] as Category[]).map((c) => (
                 <span key={c}>
                   <i style={{ background: `var(--fdb-cat-${c})` }} />
                   {t(`cat.${c}`)}
@@ -280,7 +316,12 @@ export function TodayPage() {
                   ratio={a.ms / maxApp}
                   color={`var(--fdb-cat-${cat})`}
                   trailing={
-                    <button className="fdb-catdot" style={{ background: `var(--fdb-cat-${cat})` }} title={`${t(`cat.${cat}`)} · ${t('today.catClick')}`} onClick={() => cycle(a.exe, cat)} />
+                    <button
+                      className="fdb-catdot"
+                      style={{ background: `var(--fdb-cat-${cat})` }}
+                      title={`${t(`cat.${cat}`)} · ${t('today.catClick')}`}
+                      onClick={() => cycle(a.exe, cat)}
+                    />
                   }
                 />
               )
@@ -290,6 +331,9 @@ export function TodayPage() {
                 {allApps ? t('today.lessApps') : t('today.moreApps', { n: n - 6 })}
               </button>
             )}
+            <button className="fdb-more" onClick={() => setPage('Apps')}>
+              {t('today.manageApps')}
+            </button>
           </Panel>
           <NextCard />
         </div>

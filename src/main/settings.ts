@@ -16,6 +16,8 @@ export function loadSettings(): Settings {
     // Mescla regra por regra, para que regras novas ganhem o valor padrão.
     const breaks = { ...DEFAULT_BREAKS }
     for (const k of Object.keys(breaks) as (keyof typeof breaks)[]) breaks[k] = { ...breaks[k], ...saved.breaks?.[k] }
+    // v0.7: o aviso de tempo virou "horas do dia" (de hora em hora). O antigo padrão de 90 min vira 60.
+    if (!saved.dayLimit && breaks.continuous.everyMin === 90) breaks.continuous.everyMin = 60
     const d = DEFAULT_SETTINGS
     current = {
       ...d,
@@ -24,6 +26,8 @@ export function loadSettings(): Settings {
       buddy: { ...d.buddy, ...saved.buddy },
       bedtime: { ...d.bedtime, ...saved.bedtime },
       focus: { ...d.focus, ...saved.focus },
+      dayLimit: { ...d.dayLimit, ...saved.dayLimit },
+      game: { ...d.game, ...saved.game },
       calendar: { ...d.calendar, ...saved.calendar }
     }
   } catch {

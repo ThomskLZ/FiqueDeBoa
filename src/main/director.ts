@@ -57,6 +57,8 @@ export interface QueueItem {
   expiresAt?: number
   /** Pausas esperam durante um evento ocupado da agenda. */
   isBreak?: boolean
+  /** Aparece mesmo com jogo/vídeo em tela cheia (aviso do modo game). */
+  throughBusy?: boolean
   onResult?: (r: NoticeResult) => void
 }
 
@@ -80,9 +82,9 @@ export function cancel(pred: string | ((key: string) => boolean)): void {
   for (let i = queue.length - 1; i >= 0; i--) if (match(queue[i].key)) queue.splice(i, 1)
 }
 
-function present(live: LiveStatus | null): boolean {
+function present(live: LiveStatus | null, item?: QueueItem): boolean {
   if (!live) return true
-  if (live.busy) return false
+  if (live.busy && !item?.throughBusy) return false
   // Com o rastreamento pausado não dá para saber se você está aí: considera presente.
   return !live.afk || live.trackingPaused
 }
@@ -109,10 +111,12 @@ export function pump(live: LiveStatus | null = getLive(), now = Date.now()): voi
   }
   if (!queue.length || isShowing()) return
   const s = getSettings()
-  if (s.mutedUntil > now || !present(live) || now - lastShownAt < COOLDOWN_MS) return
+  if (s.mutedUntil > now || now - lastShownAt < COOLDOWN_MS) return
 
   const holdBreaks = s.calendar.busyHolds && busyNow(now)
-  const next = queue.filter((q) => !(q.isBreak && holdBreaks)).sort((a, b) => b.priority - a.priority)[0]
+  const next = queue
+    .filter((q) => present(live, q) && !(q.isBreak && holdBreaks))
+    .sort((a, b) => b.priority - a.priority)[0]
   if (!next) return
   queue.splice(queue.indexOf(next), 1)
   show(next, now)

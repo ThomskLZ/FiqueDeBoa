@@ -6,7 +6,7 @@ import { createMockApi } from './mock'
 export const api: FdbApi = typeof window !== 'undefined' && window.fdb ? window.fdb : createMockApi()
 export const isElectron = typeof window !== 'undefined' && !!window.fdb
 
-export type Page = 'Today' | 'Routine' | 'Breaks' | 'ThemeLab' | 'Settings'
+export type Page = 'Today' | 'Apps' | 'Routine' | 'Breaks' | 'ThemeLab' | 'Settings'
 
 interface AppState {
   /** true depois que as configurações reais chegaram. */

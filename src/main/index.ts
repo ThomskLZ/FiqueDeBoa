@@ -5,6 +5,7 @@ import * as db from './db'
 import { getSettings, loadSettings, settingsEvents, updateSettings } from './settings'
 import { getSessionMs, onLive, startTracker, stopTracker } from './tracker'
 import { breakNow, resetShortBreaks, startScheduler, nextBreak } from './scheduler'
+import { startLimits } from './limits'
 import { registerNoticeIpc } from './notices'
 import { startDirector } from './director'
 import { focusStart, focusStop, getFocus, onFocus, setBreakReset, startFocus } from './focus'
@@ -39,7 +40,7 @@ function getToday(): TodayData {
   const stats = db.dayStats(from, now)
   return {
     dayStart: from,
-    goalMs: getSettings().dailyGoalMin * 60_000,
+    goalMs: getSettings().dayLimit.hours * 3_600_000,
     sessionMs: getSessionMs(now),
     ...stats
   }
@@ -229,6 +230,7 @@ app.whenReady().then(() => {
   setBreakReset(resetShortBreaks)
   startDirector()
   startScheduler()
+  startLimits()
   startFocus()
   calendar.startCalendar()
   startReminders()

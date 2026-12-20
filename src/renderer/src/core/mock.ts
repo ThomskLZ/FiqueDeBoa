@@ -70,7 +70,10 @@ export function mockLive(): LiveStatus {
     sessionMs: 78 * 60_000,
     busy: false,
     trackingPaused: false,
-    nextBreak: { kind: 'eyes', inMs: 12 * 60_000 }
+    nextBreak: { kind: 'eyes', inMs: 12 * 60_000 },
+    todayMs: 5 * 3_600_000 + 40 * 60_000,
+    gaming: false,
+    watching: false
   }
 }
 
@@ -90,7 +93,9 @@ export function mockEvents(now = Date.now()): CalendarEvent[] {
   return [
     { id: 'e1', title: 'Reunião de design', start: at(15), end: at(16), allDay: false, busy: true },
     { id: 'e2', title: 'Call com o cliente', start: at(19.5), end: at(20), allDay: false, busy: true },
-    { id: 'e3', title: 'Aniversário da Ana', start: at(24), end: at(48), allDay: true, busy: false }
+    { id: 'e3', title: 'Aniversário da Ana', start: at(24), end: at(48), allDay: true, busy: false },
+    { id: 'e4', title: 'Dentista', start: at(48 + 10), end: at(48 + 11), allDay: false, busy: true },
+    { id: 'e5', title: 'Aula de inglês', start: at(24 + 18), end: at(24 + 19.5), allDay: false, busy: true }
   ]
 }
 

@@ -1,4 +1,6 @@
-// Agendador de pausas. Conta só tempo de uso ATIVO; ausência zera a contagem.
+// Agendador de pausas. Conta só tempo de uso ATIVO; ausência zera a contagem das pausas.
+// "Tempo de PC" (continuous) é diferente: é o total do dia, avisa de hora em hora e só zera quando o dia vira.
+// No modo game nenhuma pausa aparece (o limite do jogo fica em limits.ts).
 // Quando uma pausa vence, ela entra na fila do diretor, que escolhe a hora e o jeito de avisar.
 import { onLive } from './tracker'
 import { getSettings } from './settings'
@@ -15,8 +17,9 @@ const SNOOZE_MS = 5 * 60_000
 const accum: Record<BreakKind, number> = { eyes: 0, micro: 0, long: 0, continuous: 0 }
 let lastTick = 0
 let afkStart: number | null = null
-let lastSessionMs = 0
+let lastTodayMs = 0
 let nextContinuousMs = 0
+let wasGaming = false
 
 const key = (kind: BreakKind): string => `break:${kind}`
 
@@ -26,7 +29,7 @@ function makeNotice(kind: BreakKind, level: NoticeLevel, sessionMs: number, test
     kind,
     level,
     durationSec: rule.durationSec || (kind === 'long' ? 300 : 20),
-    vars: { tempo: fmtDur(Math.max(sessionMs, 60_000)), hora: clock(Date.now()) },
+    vars: { tempo: fmtDur(Math.max(kind === 'continuous' ? lastTodayMs : sessionMs, 60_000)), hora: clock(Date.now()) },
     test
   }
 }
@@ -34,7 +37,7 @@ function makeNotice(kind: BreakKind, level: NoticeLevel, sessionMs: number, test
 function applyResult(kind: BreakKind, result: NoticeResult): void {
   const every = getSettings().breaks[kind].everyMin * 60_000
   if (result === 'snooze') {
-    if (kind === 'continuous') nextContinuousMs = lastSessionMs + SNOOZE_MS
+    if (kind === 'continuous') nextContinuousMs = lastTodayMs + SNOOZE_MS
     else accum[kind] = Math.max(0, every - SNOOZE_MS)
     return
   }
@@ -56,7 +59,7 @@ function item(kind: BreakKind): QueueItem {
     key: key(kind),
     priority: PRIORITY[kind],
     isBreak: true,
-    build: () => makeNotice(kind, decideLevel(kind), lastSessionMs),
+    build: () => makeNotice(kind, decideLevel(kind), lastTodayMs),
     onResult: (r) => {
       recordResult(kind, r)
       applyResult(kind, r)
@@ -84,10 +87,28 @@ function tick(live: LiveStatus): void {
   }
   afkStart = null
 
-  // Sessão contínua (vem do rastreador). Se zerou, recomeça a meta do aviso.
+  // Tempo de PC do dia: avisa a cada `every` (1 h, 2 h, 3 h…). Dia novo (total caiu) recomeça as marcas.
   const every = rules.continuous.everyMin * 60_000
-  if (live.sessionMs < lastSessionMs || nextContinuousMs === 0) nextContinuousMs = every
-  lastSessionMs = live.sessionMs
+  const nextMark = (): number => (Math.floor(live.todayMs / every) + 1) * every
+  if (live.todayMs < lastTodayMs || nextContinuousMs === 0) nextContinuousMs = nextMark()
+  lastTodayMs = live.todayMs
+  // Passou do limite do dia: quem avisa agora é a tela do limite (limits.ts).
+  const s = getSettings()
+  const overLimit = s.dayLimit.enabled && live.todayMs >= s.dayLimit.hours * 3_600_000
+
+  // Modo game: nada de pausa no meio do jogo. Ao sair do jogo, vista e postura recomeçam do zero.
+  const gaming = s.game.enabled && live.gaming
+  if (gaming) {
+    for (const k of ['eyes', 'micro', 'long', 'continuous'] as BreakKind[]) cancel(key(k))
+    if (live.todayMs >= nextContinuousMs) nextContinuousMs = nextMark()
+    wasGaming = true
+    return
+  }
+  if (wasGaming) {
+    wasGaming = false
+    accum.eyes = 0
+    accum.micro = 0
+  }
 
   // Enquanto o aviso de um tipo espera ou está na tela, esse tipo não acumula.
   for (const k of TIMED) if (rules[k].enabled && !isQueued(key(k))) accum[k] += dt
@@ -96,9 +117,12 @@ function tick(live: LiveStatus): void {
   const focusing = isFocusing()
   for (const k of ['long', 'continuous', 'micro', 'eyes'] as BreakKind[]) {
     if (!rules[k].enabled || isQueued(key(k)) || (focusing && k !== 'eyes')) continue
-    const due = k === 'continuous' ? live.sessionMs >= nextContinuousMs : accum[k] >= rules[k].everyMin * 60_000
+    const due = k === 'continuous' ? live.todayMs >= nextContinuousMs : accum[k] >= rules[k].everyMin * 60_000
     if (!due) continue
-    if (k === 'continuous') nextContinuousMs += every
+    if (k === 'continuous') {
+      nextContinuousMs = nextMark()
+      if (overLimit) continue
+    }
     enqueue(item(k))
   }
 }
@@ -121,7 +145,7 @@ export function startScheduler(): void {
 
 /** Bandeja: "fazer uma pausa agora". */
 export function breakNow(): void {
-  showNow({ ...item('long'), build: () => makeNotice('long', 'overlay', lastSessionMs) })
+  showNow({ ...item('long'), build: () => makeNotice('long', 'overlay', lastTodayMs) })
 }
 
 /** Theme Lab: abre a janela real sem mexer nas contagens. */
