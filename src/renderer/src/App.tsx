@@ -1,0 +1,53 @@
+import type { ComponentType } from 'react'
+import { ThemeProvider, useTheme } from './theme/ThemeProvider'
+import { api, useStore, type Page } from './core/store'
+import { TodayPage } from './pages/Today'
+import { ThemeLabPage } from './pages/ThemeLab'
+import { SettingsPage } from './pages/Settings'
+import type { IconName } from './theme/types'
+import { useT, type MessageKey } from './i18n'
+import './pages/pages.css'
+
+const PAGES: { id: Page; label: MessageKey; icon: IconName; Default: ComponentType }[] = [
+  { id: 'Today', label: 'nav.today', icon: 'hoje', Default: TodayPage },
+  { id: 'ThemeLab', label: 'nav.lab', icon: 'lab', Default: ThemeLabPage },
+  { id: 'Settings', label: 'nav.settings', icon: 'config', Default: SettingsPage }
+]
+
+function Shell() {
+  const { ui, slot } = useTheme()
+  const t = useT()
+  const page = useStore((s) => s.page)
+  const setPage = useStore((s) => s.setPage)
+  const current = PAGES.find((p) => p.id === page) ?? PAGES[0]
+  // Um tema pode substituir a página inteira (slot); senão usa a padrão.
+  const PageComponent = slot(current.id) ?? current.Default
+  const nav = PAGES.filter((p) => p.id !== 'Settings')
+
+  return (
+    <div className="fdb-app">
+      <ui.Background />
+      <ui.TitleBar title="FiqueDeBoa" onMinimize={api.window.minimize} onClose={api.window.close} />
+      <div className="fdb-shell">
+        <nav className="fdb-nav">
+          {nav.map((p) => (
+            <ui.NavItem key={p.id} icon={p.icon} label={t(p.label)} active={p.id === page} onClick={() => setPage(p.id)} />
+          ))}
+          <div className="spacer" />
+          <ui.NavItem icon="config" label={t('nav.settings')} active={page === 'Settings'} onClick={() => setPage('Settings')} />
+        </nav>
+        <main className="fdb-main">
+          <PageComponent />
+        </main>
+      </div>
+    </div>
+  )
+}
+
+export function App() {
+  return (
+    <ThemeProvider>
+      <Shell />
+    </ThemeProvider>
+  )
+}

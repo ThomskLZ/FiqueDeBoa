@@ -1,0 +1,119 @@
+// Janelas de aviso: toast no canto (não rouba o foco) e tela cheia em todos os monitores.
+// Toda janela pode ser dispensada: nada aqui é obrigatório.
+import { BrowserWindow, ipcMain, screen } from 'electron'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { loadRenderer, preloadPath } from './windows'
+import type { Notice, NoticeResult } from '../shared/types'
+
+const TOAST_W = 470
+const TOAST_H = 230
+
+interface Active {
+  notice: Notice
+  windows: BrowserWindow[]
+  onResult: (r: NoticeResult) => void
+  settled: boolean
+}
+
+let active: Active | null = null
+const byWebContents = new Map<number, Notice>()
+
+export function isShowing(): boolean {
+  return active !== null
+}
+
+function settle(result: NoticeResult): void {
+  if (!active || active.settled) return
+  const a = active
+  a.settled = true
+  active = null
+  for (const w of a.windows) {
+    byWebContents.delete(w.webContents.id)
+    if (!w.isDestroyed()) w.destroy()
+  }
+  a.onResult(result)
+}
+
+/** Só desenvolvimento: FDB_CAPTURE_DIR salva um print de cada janela de aviso. */
+function devCapture(win: BrowserWindow, name: string): void {
+  const dir = process.env.FDB_CAPTURE_DIR
+  if (!dir) return
+  setTimeout(() => {
+    if (win.isDestroyed()) return
+    void win.webContents.capturePage().then((img) => {
+      writeFileSync(join(dir, `${name}.png`), img.toPNG())
+      // Fecha logo depois do print para não atrapalhar quem está usando o PC.
+      if (process.env.FDB_CAPTURE_CLOSE) settle('dismiss')
+    })
+  }, 2500)
+}
+
+function baseOptions(): Electron.BrowserWindowConstructorOptions {
+  return {
+    frame: false,
+    transparent: true,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    hasShadow: false,
+    show: false,
+    backgroundColor: '#00000000',
+    webPreferences: { preload: preloadPath(), sandbox: false, contextIsolation: true }
+  }
+}
+
+export function showNotice(notice: Notice, onResult: (r: NoticeResult) => void): void {
+  if (active) settle('dismiss')
+  const windows: BrowserWindow[] = []
+  active = { notice, windows, onResult, settled: false }
+
+  if (notice.level === 'toast') {
+    const wa = screen.getPrimaryDisplay().workArea
+    const win = new BrowserWindow({
+      ...baseOptions(),
+      width: TOAST_W,
+      height: TOAST_H,
+      x: wa.x + wa.width - TOAST_W,
+      y: wa.y + wa.height - TOAST_H,
+      focusable: false
+    })
+    win.setAlwaysOnTop(true, 'screen-saver')
+    byWebContents.set(win.webContents.id, { ...notice, primary: true })
+    win.once('ready-to-show', () => {
+      win.showInactive()
+      devCapture(win, `toast-${notice.kind}`)
+    })
+    win.on('closed', () => settle('dismiss'))
+    loadRenderer(win, 'toast')
+    windows.push(win)
+    return
+  }
+
+  const primaryId = screen.getPrimaryDisplay().id
+  for (const d of screen.getAllDisplays()) {
+    const win = new BrowserWindow({ ...baseOptions(), ...d.bounds, focusable: true })
+    win.setAlwaysOnTop(true, 'screen-saver')
+    win.setVisibleOnAllWorkspaces(true)
+    byWebContents.set(win.webContents.id, { ...notice, primary: d.id === primaryId })
+    win.once('ready-to-show', () => {
+      win.setBounds(d.bounds)
+      win.show()
+      if (d.id === primaryId) win.focus()
+      devCapture(win, `overlay-${notice.kind}-${d.id}`)
+    })
+    win.on('closed', () => settle('dismiss'))
+    loadRenderer(win, 'overlay')
+    windows.push(win)
+  }
+}
+
+export function registerNoticeIpc(): void {
+  ipcMain.handle('notice:get', (e) => byWebContents.get(e.sender.id) ?? null)
+  ipcMain.on('notice:result', (_e, id: string, result: NoticeResult) => {
+    if (active && active.notice.id === id) settle(result)
+  })
+}

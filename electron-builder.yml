@@ -1,0 +1,37 @@
+appId: app.fiquedeboa
+productName: FiqueDeBoa
+copyright: GPL-3.0-or-later
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/**/*
+  - resources/**/*
+  - package.json
+  # Só o necessário dos módulos nativos (sem fontes nem binários de outros sistemas)
+  - '!node_modules/better-sqlite3/{deps,src,docs}/**'
+  - '!node_modules/better-sqlite3/prebuilds/{darwin,linux,linuxmusl}-*'
+  - '!node_modules/better-sqlite3/prebuilds/win32-arm64.node'
+  - '!node_modules/koffi/doc/**'
+electronLanguages:
+  - pt-BR
+  - en-US
+asarUnpack:
+  - resources/**
+  - node_modules/better-sqlite3/**
+  - node_modules/koffi/**
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.png
+  executableName: FiqueDeBoa
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: FiqueDeBoa
+  uninstallDisplayName: FiqueDeBoa
+  artifactName: FiqueDeBoa-Setup-${version}.${ext}
