@@ -183,6 +183,7 @@ function registerIpc(): void {
   ipcMain.handle('calendar:connect', () => calendar.connect())
   ipcMain.handle('calendar:disconnect', () => calendar.disconnect())
   ipcMain.handle('calendar:sync', () => calendar.sync())
+  ipcMain.handle('calendar:connect-ical', (_e, url: string) => calendar.connectIcal(url))
   ipcMain.handle('update:get', () => getUpdate())
   ipcMain.handle('update:check', () => checkForUpdate())
   ipcMain.on('update:install', () => installUpdate())

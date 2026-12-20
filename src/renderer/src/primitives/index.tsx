@@ -5,6 +5,8 @@
 import { useEffect, useState, type ComponentType } from 'react'
 import {
   AppWindow,
+  ExternalLink,
+  Bell,
   CalendarDays,
   Hourglass,
   ListTodo,
@@ -56,8 +58,7 @@ import type {
   TitleBarProps,
   ToastFrameProps,
   ToggleProps,
-  TextFieldProps
-} from '../theme/types'
+  TextFieldProps, HintProps } from '../theme/types'
 import './base.css'
 
 type LucideLike = ComponentType<{ size?: number; strokeWidth?: number }>
@@ -90,7 +91,9 @@ const LUCIDE: Record<IconName, LucideLike> = {
   limite: Hourglass,
   mais: Plus,
   lixo: Trash2,
-  editar: Pencil
+  editar: Pencil,
+  link: ExternalLink,
+  aviso: Bell
 }
 
 export function Icon({ name, size = 18 }: IconProps) {
@@ -413,6 +416,15 @@ export function Slider({ value, min, max, step = 1, onChange, label, format }: S
   )
 }
 
+/** "?" que explica um termo ao passar o mouse. */
+export function Hint({ children }: HintProps) {
+  return (
+    <span className="fdb-hint" tabIndex={0} role="button" aria-label="?">
+      ?<span className="fdb-hint-pop" role="tooltip">{children}</span>
+    </span>
+  )
+}
+
 export function Select({ value, options, onChange, label }: SelectProps) {
   return (
     <label className="fdb-select">
@@ -439,6 +451,7 @@ export function TextField({ value, onChange, label, type = 'text', placeholder }
 
 export const DEFAULT_PRIMITIVES: Primitives = {
   TextField,
+  Hint,
   Panel,
   Button,
   Badge,

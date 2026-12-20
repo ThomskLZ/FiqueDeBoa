@@ -71,6 +71,8 @@ export type IconName =
   | 'mais'
   | 'lixo'
   | 'editar'
+  | 'link'
+  | 'aviso'
 
 export type SoundEvent = 'click' | 'toast' | 'break-start' | 'break-end' | 'success' | 'buddy-hi' | 'dismiss'
 
@@ -205,6 +207,10 @@ export interface TextFieldProps {
   type?: 'text' | 'time' | 'password'
   placeholder?: string
 }
+export interface HintProps {
+  /** Explicação curta que aparece ao passar o mouse (ou focar com o teclado). */
+  children: ReactNode
+}
 export interface SelectProps {
   value: string
   options: { value: string; label: string }[]
@@ -232,9 +238,10 @@ export interface Primitives {
   Slider: ComponentType<SliderProps>
   Select: ComponentType<SelectProps>
   TextField: ComponentType<TextFieldProps>
+  Hint: ComponentType<HintProps>
 }
 
-export type SlotName = 'Today' | 'Routine' | 'ThemeLab' | 'Settings'
+export type SlotName = 'Today' | 'Routine' | 'Breaks' | 'ThemeLab' | 'Settings'
 
 export type CopyKey = 'tempo-continuo' | 'regra-20' | 'micro-pausa' | 'pausa-longa' | 'dormir' | 'saudacao-manha' | 'saudacao-tarde' | 'saudacao-noite'
 

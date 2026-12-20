@@ -3,6 +3,7 @@ import { ThemeProvider, useTheme } from './theme/ThemeProvider'
 import { api, useStore, type Page } from './core/store'
 import { TodayPage } from './pages/Today'
 import { RoutinePage } from './pages/Routine'
+import { BreaksPage } from './pages/Breaks'
 import { ThemeLabPage } from './pages/ThemeLab'
 import { SettingsPage } from './pages/Settings'
 import type { IconName } from './theme/types'
@@ -12,7 +13,8 @@ import './pages/pages.css'
 const PAGES: { id: Page; label: MessageKey; icon: IconName; Default: ComponentType }[] = [
   { id: 'Today', label: 'nav.today', icon: 'hoje', Default: TodayPage },
   { id: 'Routine', label: 'nav.routine', icon: 'rotina', Default: RoutinePage },
-  { id: 'ThemeLab', label: 'nav.lab', icon: 'lab', Default: ThemeLabPage },
+  { id: 'Breaks', label: 'nav.breaks', icon: 'aviso', Default: BreaksPage },
+  { id: 'ThemeLab', label: 'nav.lab', icon: 'tema', Default: ThemeLabPage },
   { id: 'Settings', label: 'nav.settings', icon: 'config', Default: SettingsPage }
 ]
 

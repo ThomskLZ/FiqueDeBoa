@@ -31,6 +31,8 @@ const G: Partial<Record<IconName | 'coracao', string>> = {
   mais: '...xxx...|...xxx...|...xxx...|xxxxxxxxx|xxxxxxxxx|xxxxxxxxx|...xxx...|...xxx...|...xxx...',
   lixo: '...xxx...|xxxxxxxxx|.........|.xxxxxxx.|.x.x.x.x.|.x.x.x.x.|.x.x.x.x.|.x.x.x.x.|..xxxxx..',
   editar: '......xx.|.....x.xx|....x.xx.|...x.xx..|..x.xx...|.x.xx....|xxxx.....|xxx......|.........',
+  link: '...xxxxx.|......xx.|.....x.x.|xxx.x..x.|x..x.....|x.......x|x.......x|x.......x|xxxxxxxxx',
+  aviso: '....x....|...xxx...|..xxxxx..|..xxxxx..|..xxxxx..|.xxxxxxx.|xxxxxxxxx|.........|...xxx...',
   coracao: '.xx...xx.|xxxx.xxxx|xxxxxxxxx|xxxxxxxxx|.xxxxxxx.|..xxxxx..|...xxx...|....x....|.........'
 }
 

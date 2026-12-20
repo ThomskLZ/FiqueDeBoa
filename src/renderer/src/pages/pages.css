@@ -151,3 +151,63 @@
 .fdb-error { color: var(--fdb-bad); font-weight: 600; }
 .fdb-quota-row { display: grid; grid-template-columns: 1fr minmax(160px, 1.2fr) auto auto; align-items: center; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--fdb-surface-2); }
 .fdb-quota-add { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: center; margin-top: 10px; }
+
+/* ---------- Ajustes: seções e linhas ---------- */
+.fdb-section-desc { margin: -4px 0 10px; color: var(--fdb-ink-soft); font-size: 13.5px; line-height: 1.5; max-width: 62ch; }
+.fdb-rows { display: flex; flex-direction: column; }
+.fdb-setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 300px);
+  gap: 24px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid color-mix(in srgb, var(--fdb-ink) 10%, transparent);
+}
+.fdb-rows > .fdb-setting:first-child { border-top: none; padding-top: 4px; }
+.fdb-setting.wide { grid-template-columns: 1fr; gap: 10px; }
+.fdb-setting-label { display: flex; align-items: center; font-weight: 600; font-size: 14.5px; }
+.fdb-setting-desc { margin-top: 3px; color: var(--fdb-ink-soft); font-size: 12.5px; line-height: 1.45; }
+.fdb-setting-control { display: flex; justify-content: flex-end; align-items: center; gap: 8px; min-width: 0; }
+.fdb-setting-control > .fdb-slider { flex: 1; padding: 0; }
+.fdb-setting-control > .fdb-toggle,
+.fdb-setting-control > .fdb-select,
+.fdb-setting-control > .fdb-field { padding: 0; }
+.fdb-setting-control > .fdb-select > span:first-child:empty,
+.fdb-setting-control > .fdb-toggle > .fdb-toggle-label:empty,
+.fdb-setting-control > .fdb-field > span:first-child:empty { display: none; }
+.fdb-setting-control > .fdb-field input { flex: 1 1 260px; }
+.fdb-setting-sub { padding: 0 0 6px 18px; border-left: 2px solid color-mix(in srgb, var(--fdb-ink) 12%, transparent); margin: 2px 0 8px 6px; }
+
+/* Cartão de pausa */
+.fdb-break { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-top: 1px solid color-mix(in srgb, var(--fdb-ink) 10%, transparent); }
+.fdb-rows > .fdb-break:first-child { border-top: none; }
+.fdb-break-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--fdb-surface-2); }
+.fdb-break-name { font-weight: 700; font-size: 15px; }
+.fdb-break-desc { color: var(--fdb-ink-soft); font-size: 12.5px; margin-top: 2px; }
+.fdb-break-body { grid-column: 2 / -1; }
+.fdb-break.off .fdb-break-icon { opacity: 0.45; }
+
+/* Passo a passo */
+.fdb-steps { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.fdb-step { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding: 10px 12px; border-radius: 12px; }
+.fdb-step.current { background: color-mix(in srgb, var(--fdb-accent) 9%, transparent); }
+.fdb-step-num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: var(--fdb-surface-2); color: var(--fdb-ink-soft); }
+.fdb-step.current .fdb-step-num { background: var(--fdb-accent); color: var(--fdb-accent-ink); }
+.fdb-step.done .fdb-step-num { background: var(--fdb-good); color: #fff; }
+.fdb-step-title { font-weight: 700; padding-top: 4px; }
+.fdb-step.todo .fdb-step-title { color: var(--fdb-ink-soft); font-weight: 600; }
+.fdb-step-body { color: var(--fdb-ink-soft); font-size: 13px; line-height: 1.5; margin-top: 4px; }
+.fdb-step-body b { color: var(--fdb-ink); }
+.fdb-step-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.fdb-callout { display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--fdb-tone-cool) 35%, transparent); font-size: 13px; line-height: 1.5; margin-bottom: 10px; }
+.fdb-details summary { cursor: pointer; font-weight: 600; color: var(--fdb-ink-soft); padding: 6px 0; }
+.fdb-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--fdb-surface-2); margin: 4px 0 6px; }
+.fdb-seg button { border: none; background: transparent; color: var(--fdb-ink-soft); font: inherit; font-weight: 600; font-size: 13.5px; padding: 8px 14px; border-radius: 9px; cursor: pointer; }
+.fdb-seg button small { font-weight: 500; opacity: 0.7; margin-left: 4px; }
+.fdb-seg button.on { background: var(--fdb-surface); color: var(--fdb-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.fdb-empty { color: var(--fdb-ink-soft); font-size: 13.5px; padding: 10px 0; margin: 0; }
+.fdb-cal-fields { display: grid; gap: 10px; margin-top: 8px; }
+.fdb-step-actions .fdb-field { flex: 1 1 320px; padding: 0; }
+.fdb-step-actions .fdb-field > span:first-child:empty { display: none; }
+.fdb-page .fdb-section + .fdb-section { margin-top: 0; }
+.fdb-step-actions .fdb-field input, .fdb-cal-fields .fdb-field input { width: 100%; min-width: 0; }

@@ -1,12 +1,14 @@
-// Google Agenda, só leitura. OAuth de app desktop: navegador do sistema + servidor de retorno
-// em 127.0.0.1 + PKCE. O token de renovação fica criptografado pelo Windows (safeStorage).
-// As credenciais do app (client ID/secret) são suas, criadas no Google Cloud: veja docs/GOOGLE.md.
+// Google Agenda, só leitura. Dois jeitos de conectar:
+// - fácil: o "endereço secreto no formato iCal" da agenda (um link colado; sem conta de desenvolvedor);
+// - avançado: OAuth de app desktop (navegador do sistema + retorno em 127.0.0.1 + PKCE).
+// O link secreto e o token ficam criptografados pelo Windows (safeStorage).
 import { app, safeStorage, shell } from 'electron'
 import { createServer, type Server } from 'node:http'
 import { createHash, randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { EventEmitter } from 'node:events'
+import ical, { type VEvent } from 'node-ical'
 import { getSettings, updateSettings } from './settings'
 import { logEvent } from './db'
 import { startOfDay } from './format'
@@ -20,6 +22,7 @@ const SYNC_MS = 5 * 60_000
 const CONNECT_TIMEOUT_MS = 5 * 60_000
 
 const tokenFile = (): string => join(app.getPath('userData'), 'google-token.bin')
+const icalFile = (): string => join(app.getPath('userData'), 'google-ical.bin')
 const cacheFile = (): string => join(app.getPath('userData'), 'calendar-cache.json')
 
 let status: CalendarStatus = { connected: false }
@@ -39,6 +42,20 @@ const b64url = (buf: Buffer): string => buf.toString('base64url')
 function saveRefresh(token: string): void {
   const data = safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(token) : Buffer.from(`plain:${token}`)
   writeFileSync(tokenFile(), data)
+}
+
+function saveSecret(file: string, value: string): void {
+  writeFileSync(file, safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(value) : Buffer.from(`plain:${value}`))
+}
+
+function loadSecret(file: string): string | null {
+  try {
+    const buf = readFileSync(file)
+    if (buf.subarray(0, 6).toString() === 'plain:') return buf.subarray(6).toString()
+    return safeStorage.decryptString(buf)
+  } catch {
+    return null
+  }
 }
 
 function loadRefresh(): string | null {
@@ -150,7 +167,8 @@ export async function connect(): Promise<CalendarStatus> {
     access = { token: String(json.access_token), exp: Date.now() + Number(json.expires_in ?? 3600) * 1000 }
     const primary = await api<{ id: string }>('/calendars/primary')
     updateSettings({ calendar: { ...getSettings().calendar, enabled: true } })
-    status = { connected: true, email: primary.id }
+    rmSync(icalFile(), { force: true })
+    status = { connected: true, mode: 'google', email: primary.id }
     logEvent('calendar:connected')
     await sync()
   } catch (e) {
@@ -168,6 +186,7 @@ export async function disconnect(): Promise<CalendarStatus> {
   const refresh = loadRefresh()
   if (refresh) void postForm('https://oauth2.googleapis.com/revoke', { token: refresh }).catch(() => {})
   rmSync(tokenFile(), { force: true })
+  rmSync(icalFile(), { force: true })
   rmSync(cacheFile(), { force: true })
   access = null
   events = []
@@ -211,7 +230,82 @@ function parse(e: GEvent): CalendarEvent | null {
   }
 }
 
+// ------------------------------------------------------------ jeito fácil: link iCal
+
+const ICAL_RE = /^https:\/\/calendar\.google\.com\/calendar\/ical\/[^/\s]+\/[^/\s]+\/basic\.ics$/
+
+const text = (v: unknown): string => (typeof v === 'string' ? v : v && typeof v === 'object' && 'val' in v ? String((v as { val: unknown }).val) : '')
+
+async function fetchIcal(url: string): Promise<CalendarEvent[]> {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(res.status === 404 ? 'ical-404' : `HTTP ${res.status}`)
+  const data = ical.sync.parseICS(await res.text())
+  const from = new Date(startOfDay())
+  const to = new Date(from.getTime() + 3 * 86_400_000)
+  const out: CalendarEvent[] = []
+  for (const item of Object.values(data)) {
+    if (!item || item.type !== 'VEVENT') continue
+    const ev = item as VEvent
+    if (text(ev.status).toUpperCase() === 'CANCELLED') continue
+    const instances = ev.rrule
+      ? ical.expandRecurringEvent(ev, { from, to, expandOngoing: true })
+      : [{ start: ev.start, end: ev.end ?? ev.start, summary: ev.summary, isFullDay: ev.datetype === 'date' }]
+    for (const inst of instances) {
+      const start = new Date(inst.start).getTime()
+      const end = new Date(inst.end ?? inst.start).getTime()
+      if (!Number.isFinite(start) || end < from.getTime() || start > to.getTime()) continue
+      const allDay = !!inst.isFullDay
+      out.push({
+        id: `${ev.uid}-${start}`,
+        title: text(inst.summary).trim() || '(sem título)',
+        start,
+        end,
+        allDay,
+        busy: !allDay && text(ev.transparency).toUpperCase() !== 'TRANSPARENT',
+        location: text(ev.location) || undefined
+      })
+    }
+  }
+  return out.sort((a, b) => a.start - b.start)
+}
+
+export async function connectIcal(raw: string): Promise<CalendarStatus> {
+  const url = raw.trim().replace(/^webcal:\/\//, 'https://')
+  if (!ICAL_RE.test(url)) {
+    status = { connected: false, error: url.includes('/public/') ? 'ical-public' : 'bad-ical' }
+    emit()
+    return status
+  }
+  try {
+    events = await fetchIcal(url)
+  } catch (e) {
+    status = { connected: false, error: e instanceof Error ? e.message : String(e) }
+    emit()
+    return status
+  }
+  saveSecret(icalFile(), url)
+  rmSync(tokenFile(), { force: true })
+  writeFileSync(cacheFile(), JSON.stringify(events))
+  status = { connected: true, mode: 'ical', lastSync: Date.now() }
+  updateSettings({ calendar: { ...getSettings().calendar, enabled: true } })
+  logEvent('calendar:ical-connected')
+  emit()
+  return status
+}
+
 export async function sync(): Promise<CalendarStatus> {
+  const icalUrl = loadSecret(icalFile())
+  if (icalUrl) {
+    try {
+      events = await fetchIcal(icalUrl)
+      writeFileSync(cacheFile(), JSON.stringify(events))
+      status = { ...status, connected: true, mode: 'ical', error: undefined, lastSync: Date.now() }
+    } catch (e) {
+      status = { ...status, error: e instanceof Error ? e.message : String(e) }
+    }
+    emit()
+    return status
+  }
   if (!loadRefresh()) return status
   try {
     const from = startOfDay()
@@ -247,8 +341,8 @@ export function busyNow(now = Date.now()): boolean {
 }
 
 export function startCalendar(): void {
-  if (existsSync(tokenFile())) {
-    status = { connected: true }
+  if (existsSync(tokenFile()) || existsSync(icalFile())) {
+    status = { connected: true, mode: existsSync(icalFile()) ? 'ical' : 'google' }
     try {
       events = JSON.parse(readFileSync(cacheFile(), 'utf8')) as CalendarEvent[]
     } catch {

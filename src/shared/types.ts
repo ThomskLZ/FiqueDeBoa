@@ -128,6 +128,8 @@ export interface CalendarEvent {
 
 export interface CalendarStatus {
   connected: boolean
+  /** ical = link secreto colado (jeito fácil); google = login OAuth (avançado). */
+  mode?: 'ical' | 'google'
   connecting?: boolean
   email?: string
   error?: string
@@ -270,6 +272,8 @@ export interface FdbApi {
   calendarConnect(): Promise<CalendarStatus>
   calendarDisconnect(): Promise<CalendarStatus>
   calendarSync(): Promise<CalendarStatus>
+  /** Conecta pelo "endereço secreto no formato iCal" da agenda. */
+  calendarConnectIcal(url: string): Promise<CalendarStatus>
   onCalendar(cb: (s: { status: CalendarStatus; events: CalendarEvent[] }) => void): () => void
   getToday(): Promise<TodayData>
   getSettings(): Promise<Settings>

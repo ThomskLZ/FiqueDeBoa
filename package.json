@@ -19,7 +19,8 @@
   "dependencies": {
     "better-sqlite3": "^13.2.0",
     "electron-updater": "^6.8.11",
-    "koffi": "^3.5.1"
+    "koffi": "^3.5.1",
+    "node-ical": "^0.27.7"
   },
   "devDependencies": {
     "@fontsource/archivo-black": "^5.3.1",

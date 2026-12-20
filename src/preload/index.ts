@@ -29,6 +29,7 @@ const api: FdbApi = {
   calendarConnect: () => ipcRenderer.invoke('calendar:connect'),
   calendarDisconnect: () => ipcRenderer.invoke('calendar:disconnect'),
   calendarSync: () => ipcRenderer.invoke('calendar:sync'),
+  calendarConnectIcal: (url) => ipcRenderer.invoke('calendar:connect-ical', url),
   onCalendar: (cb) => subscribe<{ status: CalendarStatus; events: CalendarEvent[] }>('calendar', cb),
   getToday: () => ipcRenderer.invoke('today'),
   getSettings: () => ipcRenderer.invoke('settings:get'),

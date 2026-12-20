@@ -119,6 +119,8 @@ export function createMockApi(): FdbApi {
     calendarConnect: async () => ({ connected: false, error: 'no-client' }),
     calendarDisconnect: async () => ({ connected: false }),
     calendarSync: async () => ({ connected: false }),
+    calendarConnectIcal: async (url) =>
+      /^https:\/\/calendar\.google\.com\/calendar\/ical\/.+\.ics$/.test(url.trim()) ? { connected: true, mode: 'ical', lastSync: Date.now() } : { connected: false, error: 'bad-ical' },
     onCalendar: () => () => {},
     systemLocale: navigator.language,
     getNotice: async () => null,
