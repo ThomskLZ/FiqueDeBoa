@@ -238,3 +238,12 @@
   .fdb-today-grid { grid-template-columns: 1fr; }
 }
 .fdb-main { overflow-x: hidden; }
+
+/* Atualização */
+.fdb-upd-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.fdb-upd-banner { margin-bottom: 18px; }
+.fdb-upd-row { display: flex; align-items: center; gap: 14px; }
+.fdb-upd-banner .fdb-progress { width: 180px; }
+.fdb-upd-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fdb-upd-text b { font-size: 15px; }
+.fdb-upd-text span { font-size: 13px; color: var(--fdb-ink-soft); }

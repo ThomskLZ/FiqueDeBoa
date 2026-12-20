@@ -1,5 +1,5 @@
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, Tray, shell } from 'electron'
-import { checkForUpdate, getUpdate, installUpdate, startUpdater, updateEvents } from './updater'
+import { checkForUpdate, downloadUpdate, getUpdate, installOnQuit, installUpdate, startUpdater, updateEvents } from './updater'
 import { join } from 'node:path'
 import * as db from './db'
 import { getSettings, loadSettings, settingsEvents, updateSettings } from './settings'
@@ -137,7 +137,9 @@ function buildTrayMenu(): Menu {
     },
     ...(getUpdate().status === 'ready'
       ? [{ type: 'separator' as const }, { label: tr('installUpdate', { v: getUpdate().version ?? '' }), click: installUpdate }]
-      : []),
+      : getUpdate().status === 'available'
+        ? [{ type: 'separator' as const }, { label: tr('updateAvailable', { v: getUpdate().version ?? '' }), click: showWindow }]
+        : []),
     { type: 'separator' },
     {
       label: tr('quit'),
@@ -188,6 +190,8 @@ function registerIpc(): void {
   ipcMain.handle('update:get', () => getUpdate())
   ipcMain.handle('update:check', () => checkForUpdate())
   ipcMain.on('update:install', () => installUpdate())
+  ipcMain.on('update:download', () => downloadUpdate())
+  ipcMain.on('update:install-on-quit', () => installOnQuit())
   ipcMain.on('open-external', (_e, url: string) => {
     // Só links da web, nunca arquivos ou programas.
     if (/^https:\/\//.test(url)) void shell.openExternal(url)

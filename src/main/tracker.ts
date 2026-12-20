@@ -21,6 +21,18 @@ interface OpenSpan {
   appId: number | null
 }
 
+
+/** Parado assistindo conta até 3 h; depois disso provavelmente dormiu no filme. */
+const WATCH_MAX_SEC = 3 * 3600
+const PLAYER_EXE = /^(vlc|mpv|mpc-hc(64)?|mpc-be(64)?|potplayer(mini)?(64)?|wmplayer|video\.ui|microsoft\.media\.player|stremio|plex|netflix|kodi|obs64)\.exe$/i
+const VIDEO_TITLE = /youtube|netflix|twitch|prime video|disney\+|max\b|hbo|globoplay|crunchyroll|star\+|apple tv|vimeo|kick\.com|spotify.*v[ií]deo/i
+
+function isWatching(exePath: string, title: string): boolean {
+  if (isUserBusy()) return true // tela cheia, jogo, apresentação
+  const exe = basename(exePath)
+  return PLAYER_EXE.test(exe) || VIDEO_TITLE.test(title)
+}
+
 let current: OpenSpan | null = null
 let lastFlush = 0
 let lastTick = 0
@@ -89,8 +101,13 @@ function tick(): void {
 
   const idleSec = powerMonitor.getSystemIdleTime()
   const threshold = s.afkThresholdSec
+  const fg = getForeground()
 
-  if (idleSec >= threshold) {
+  // Vendo vídeo/filme ou jogando em tela cheia: sem mexer no mouse, mas não saiu do PC.
+  // Até WATCH_MAX_SEC parado continua contando; depois disso (dormiu no filme) vira ausente.
+  const watching = idleSec >= threshold && idleSec < WATCH_MAX_SEC && isWatching(fg?.exePath ?? '', fg?.title ?? '')
+
+  if (idleSec >= threshold && !watching) {
     // AFK retroativo: a ociosidade começou idleSec atrás.
     const afkStart = now - idleSec * 1000
     if (!current?.afk) {
@@ -107,7 +124,6 @@ function tick(): void {
     return
   }
 
-  const fg = getForeground()
   const exePath = fg?.exePath ?? null
   const exe = exePath ? basename(exePath) : 'desconhecido'
   const title = fg?.title ?? ''

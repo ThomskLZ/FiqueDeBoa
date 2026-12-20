@@ -6,6 +6,7 @@ import { RoutinePage } from './pages/Routine'
 import { BreaksPage } from './pages/Breaks'
 import { ThemeLabPage } from './pages/ThemeLab'
 import { SettingsPage } from './pages/Settings'
+import { UpdateBanner } from './components/Update'
 import type { IconName } from './theme/types'
 import { useT, type MessageKey } from './i18n'
 import './pages/pages.css'
@@ -41,6 +42,7 @@ function Shell() {
           <ui.NavItem icon="config" label={t('nav.settings')} active={page === 'Settings'} onClick={() => setPage('Settings')} />
         </nav>
         <main className="fdb-main">
+          <UpdateBanner />
           <PageComponent />
         </main>
       </div>

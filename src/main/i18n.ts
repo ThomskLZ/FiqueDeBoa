@@ -16,6 +16,7 @@ const STRINGS = {
     startWithWindows: 'Iniciar com o Windows',
     quit: 'Sair',
     installUpdate: 'Reiniciar e atualizar (v{v})',
+    updateAvailable: 'Versão nova disponível (v{v})…',
     tooltip: 'FiqueDeBoa · hoje {total} · sessão {session}'
   },
   en: {
@@ -29,6 +30,7 @@ const STRINGS = {
     startWithWindows: 'Start with Windows',
     quit: 'Quit',
     installUpdate: 'Restart and update (v{v})',
+    updateAvailable: 'New version available (v{v})…',
     tooltip: 'FiqueDeBoa · today {total} · session {session}'
   }
 } satisfies Record<Locale, Record<string, string>>

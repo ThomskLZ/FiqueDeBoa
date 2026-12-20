@@ -8,6 +8,7 @@ import { LOCALES } from '../../../shared/locale'
 import type { DebugSpan, LanguageSetting, UpdateState } from '../../../shared/types'
 import { CalendarSection } from './CalendarSetup'
 import { PageHead, Row, Section } from './kit'
+import { UpdateActions, useUpdate } from '../components/Update'
 
 export function SettingsPage() {
   const { ui, play, locale } = useTheme()
@@ -15,14 +16,10 @@ export function SettingsPage() {
   const s = useStore((st) => st.settings)
   const update = useStore((st) => st.updateSettings)
   const [spans, setSpans] = useState<DebugSpan[]>([])
-  const [upd, setUpd] = useState<UpdateState | null>(null)
+  const [upd, setUpd] = useUpdate()
   const [diag, setDiag] = useState(false)
 
   const loadSpans = (): void => void api.debugSpans(15).then(setSpans)
-  useEffect(() => {
-    void api.getUpdate().then(setUpd)
-    return api.onUpdate(setUpd)
-  }, [])
   useEffect(() => {
     if (diag) loadSpans()
   }, [diag])
@@ -34,8 +31,10 @@ export function SettingsPage() {
         return t('upd.checking')
       case 'downloading':
         return t('upd.downloading', { v: u.version ?? '', p: u.progress ?? 0 })
+      case 'available':
+        return t('upd.available', { v: u.version ?? '' })
       case 'ready':
-        return t('upd.ready', { v: u.version ?? '' })
+        return u.installOnQuit ? t('upd.onQuitSet') : t('upd.ready', { v: u.version ?? '' })
       case 'latest':
         return t('upd.latest')
       case 'dev':
@@ -43,7 +42,7 @@ export function SettingsPage() {
       case 'error':
         return t('upd.error')
       default:
-        return t('upd.idle')
+        return s.checkUpdates ? t('upd.idle') : t('upd.off')
     }
   }
 
@@ -95,15 +94,10 @@ export function SettingsPage() {
           <ui.Toggle checked={s.startWithWindows} onChange={(startWithWindows) => void update({ startWithWindows })} />
         </Row>
         <Row label={t('upd.title', { v: upd?.current ?? '' })} description={updLabel(upd)} hint={t('upd.hint')}>
-          {upd?.status === 'ready' ? (
-            <ui.Button size="sm" variant="primary" onClick={api.installUpdate}>
-              {t('upd.install')}
-            </ui.Button>
-          ) : (
-            <ui.Button size="sm" icon="relogio" onClick={() => void api.checkUpdate().then(setUpd)}>
-              {t('upd.check')}
-            </ui.Button>
-          )}
+          <UpdateActions upd={upd} onChange={setUpd} />
+        </Row>
+        <Row label={t('upd.auto')}>
+          <ui.Toggle checked={s.checkUpdates} onChange={(checkUpdates) => void update({ checkUpdates })} />
         </Row>
         <Row label={t('settings.about')} description={t('settings.aboutText', { v: upd?.current ?? '' })}>
           <ui.Button size="sm" variant="ghost" icon="link" onClick={() => api.openExternal('https://github.com/ThomskLZ/FiqueDeBoa')}>

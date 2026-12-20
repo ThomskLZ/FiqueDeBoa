@@ -39,6 +39,8 @@ export interface Settings {
   afkThresholdSec: number
   dailyGoalMin: number
   startWithWindows: boolean
+  /** Procurar versões novas no GitHub (nunca baixa sem perguntar). */
+  checkUpdates: boolean
   /** Avisos silenciados até este timestamp (ms). 0 = não silenciado. */
   mutedUntil: number
   trackingPaused: boolean
@@ -159,6 +161,7 @@ export const DEFAULT_SETTINGS: Settings = {
   afkThresholdSec: 180,
   dailyGoalMin: 8 * 60,
   startWithWindows: true,
+  checkUpdates: true,
   mutedUntil: 0,
   trackingPaused: false,
   mascotId: 'auto',
@@ -240,12 +243,14 @@ export interface Notice {
 export type NoticeResult = 'done' | 'snooze' | 'dismiss' | 'ignored'
 
 export interface UpdateState {
-  status: 'idle' | 'dev' | 'checking' | 'latest' | 'downloading' | 'ready' | 'error'
+  status: 'idle' | 'dev' | 'checking' | 'latest' | 'available' | 'downloading' | 'ready' | 'error'
   current: string
   version?: string
   progress?: number
   checkedAt?: number
   error?: string
+  /** A pessoa escolheu instalar ao fechar o app. */
+  installOnQuit?: boolean
 }
 
 export interface FdbApi {
@@ -259,6 +264,8 @@ export interface FdbApi {
   getUpdate(): Promise<UpdateState>
   checkUpdate(): Promise<UpdateState>
   installUpdate(): void
+  downloadUpdate(): void
+  installUpdateOnQuit(): void
   onUpdate(cb: (u: UpdateState) => void): () => void
   openExternal(url: string): void
   testNotice(kind: NoticeKind, level?: NoticeLevel): void
