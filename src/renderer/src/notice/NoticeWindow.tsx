@@ -10,7 +10,7 @@ import type { NoticeResult } from '../../../shared/types'
 import './notice.css'
 
 /** Toast sem resposta some sozinho depois disso (a não ser com o mouse em cima). */
-const TOAST_TIMEOUT_MS = 15_000
+const TOAST_TIMEOUT_MS = 30_000
 
 function ToastView() {
   const { ui, play } = useTheme()

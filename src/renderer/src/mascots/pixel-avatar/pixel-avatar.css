@@ -1,0 +1,23 @@
+.pa { overflow: visible; image-rendering: pixelated; }
+.pa-shadow { fill: rgba(0, 0, 0, 0.22); }
+
+/* Tudo anda em "degraus" de 1 pixel do sprite, como num jogo. */
+.pa-idle .pa-body, .pa-talk .pa-body { animation: pa-bob 1.2s steps(1) infinite; }
+@keyframes pa-bob { 50% { transform: translateY(0.5px); } }
+
+.pa-celebrate .pa-body { animation: pa-hop 0.5s steps(1) infinite; }
+@keyframes pa-hop { 50% { transform: translateY(-2px); } }
+
+/* Entra andando pela direita e sai andando para a direita. */
+.pa-enter { animation: pa-walk-in 0.9s steps(9) both; }
+.pa-exit { animation: pa-walk-out 0.8s steps(8) both; }
+@keyframes pa-walk-in { from { transform: translateX(120%); } to { transform: translateX(0); } }
+@keyframes pa-walk-out { from { transform: translateX(0); } to { transform: translateX(140%); } }
+
+.pa-zzz { animation: pa-zzz 1.4s steps(4) infinite; }
+@keyframes pa-zzz { from { transform: translate(0, 2px); opacity: 0.2; } 50% { opacity: 1; } to { transform: translate(2px, -3px); opacity: 0; } }
+
+.pa-spark { animation: pa-blink 0.6s steps(1) infinite; }
+.pa-spark.b { animation-delay: -0.2s; }
+.pa-spark.c { animation-delay: -0.4s; }
+@keyframes pa-blink { 50% { opacity: 0; } }

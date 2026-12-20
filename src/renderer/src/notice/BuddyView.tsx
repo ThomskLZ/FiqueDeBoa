@@ -12,7 +12,7 @@ import type { NoticeResult } from '../../../shared/types'
 import { useCloseRequest, useContent, useNotice } from './hooks'
 
 /** Sem resposta (e sem o mouse em cima), ele vai embora sozinho. */
-const IGNORE_MS = 20_000
+const IGNORE_MS = 45_000
 const POS_KEY = 'fdb-buddy-pos'
 /** Espaço livre acima do mascote para caber o balão. */
 const TOP_ROOM = 230
