@@ -39,9 +39,18 @@ function ToastView() {
     if (!content || phase !== 'ask') return
     const t0 = setInterval(() => {
       if (!hover.current) finish('ignored')
-    }, TOAST_TIMEOUT_MS)
+    }, content.ttlSec ? content.ttlSec * 1000 : TOAST_TIMEOUT_MS)
     return () => clearInterval(t0)
   }, [content, phase]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // "Pausa longa em 30 s": os segundos caem ao vivo.
+  const [soon, setSoon] = useState<number | null>(null)
+  useEffect(() => {
+    if (!notice || !content?.liveTitle) return
+    const end = Date.now() + notice.durationSec * 1000
+    const t2 = setInterval(() => setSoon(Math.max(0, Math.ceil((end - Date.now()) / 1000))), 250)
+    return () => clearInterval(t2)
+  }, [notice, content])
 
   // Contagem da pausa curta.
   useEffect(() => {
@@ -58,7 +67,7 @@ function ToastView() {
 
   if (!notice || !content) return null
 
-  let title = content.title
+  let title = content.liveTitle && soon !== null ? content.liveTitle(soon) : content.title
   let body = content.body
   let actions = content.countdownSec
     ? [

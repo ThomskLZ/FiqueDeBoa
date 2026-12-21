@@ -23,6 +23,8 @@ interface AppState {
   previewThemeId: string | null
   /** Temas da pasta, já carregados. */
   extThemes: LoadedExternal[]
+  /** A pasta de temas já foi lida (mesmo que vazia ou com erro). */
+  extReady: boolean
   setPage(p: Page): void
   setMock(v: boolean): void
   setPreviewTheme(id: string | null): void
@@ -39,6 +41,7 @@ export const useStore = create<AppState>((set) => ({
   mock: !isElectron,
   previewThemeId: null,
   extThemes: [],
+  extReady: false,
   setPage: (page) => set({ page }),
   setMock: (mock) => set({ mock }),
   setPreviewTheme: (previewThemeId) => set({ previewThemeId }),

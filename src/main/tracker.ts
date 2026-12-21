@@ -4,7 +4,7 @@ import { app, powerMonitor } from 'electron'
 import { basename } from 'node:path'
 import { getForeground, isD3DFullscreen, isUserBusy } from './win32'
 import { audibleApps, gamepadIdleSec } from './media'
-import { dateKey, startOfDay } from './format'
+import { usageDayStart } from './day'
 import * as db from './db'
 import { getSettings } from './settings'
 import type { LiveStatus } from '../shared/types'
@@ -32,7 +32,7 @@ const AUDIO_EVERY_MS = 2000
 let lastFgAudio = 0
 let lastAudioCheck = 0
 let todayMs = 0
-let todayKey = ''
+let todayStart = 0
 
 /** É jogo? Jogo nunca ganha a exceção do vídeo: parado no jogo é ausente. */
 function isGame(exe: string): boolean {
@@ -123,11 +123,11 @@ function tick(): void {
   const prevTick = lastTick || now
   lastTick = now
 
-  // Total do dia: só zera quando o dia vira. Ao abrir o app, retoma do que já está salvo.
-  const day = dateKey(now)
-  if (day !== todayKey) {
-    todayKey = day
-    todayMs = db.dayStats(startOfDay(now), now).totalActiveMs
+  // Total do dia: só zera quando o dia vira (de madrugada). Ao abrir o app, retoma do que já está salvo.
+  const day = usageDayStart(now)
+  if (day !== todayStart) {
+    todayStart = day
+    todayMs = db.dayStats(day, now).totalActiveMs
   }
 
   if (s.trackingPaused || locked) {

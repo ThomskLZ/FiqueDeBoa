@@ -13,6 +13,8 @@ import { focusStart, focusStop, getFocus, onFocus, setBreakReset, startFocus } f
 import { startReminders } from './reminders'
 import * as calendar from './calendar'
 import { testNotice } from './demo'
+import { usageDayStart } from './day'
+import { abortNotices } from './notices'
 import { loadRenderer, preloadPath, resource } from './windows'
 import { tr } from './i18n'
 import type { Category, NoticeKind, NoticeLevel, Settings, TodayData } from '../shared/types'
@@ -29,15 +31,9 @@ let mainWindow: BrowserWindow | null = null
 let tray: Tray | null = null
 let quitting = false
 
-function startOfToday(): number {
-  const d = new Date()
-  d.setHours(0, 0, 0, 0)
-  return d.getTime()
-}
-
 function getToday(): TodayData {
-  const from = startOfToday()
   const now = Date.now()
+  const from = usageDayStart(now)
   const stats = db.dayStats(from, now)
   return {
     dayStart: from,
@@ -261,5 +257,8 @@ app.on('window-all-closed', () => {})
 app.on('before-quit', () => {
   quitting = true
   stopTracker()
-  db.closeDb()
+  abortNotices()
 })
+
+// Só depois que todas as janelas fecharam: até lá alguma ainda pode pedir dados.
+app.on('will-quit', () => db.closeDb())

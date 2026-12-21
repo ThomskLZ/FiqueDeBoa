@@ -5,7 +5,7 @@
 import { onLive } from './tracker'
 import { getSettings } from './settings'
 import { showNotice } from './notices'
-import { BASE_LEVEL, cancel, decideLevel, enqueue, isQueued, recordResult, showNow, type QueueItem } from './director'
+import { BASE_LEVEL, cancel, decideLevel, enqueue, headsUp, isQueued, recordResult, showNow, type QueueItem } from './director'
 import { isFocusing } from './focus'
 import { clock, fmtDur } from './format'
 import type { BreakKind, LiveStatus, Notice, NoticeLevel, NoticeResult } from '../shared/types'
@@ -20,6 +20,10 @@ let afkStart: number | null = null
 let lastTodayMs = 0
 let nextContinuousMs = 0
 let wasGaming = false
+/** Segundos antes da pausa longa em que um toque discreto avisa que ela vem. */
+const SOON_SEC = [30, 10]
+/** Quantos desses avisos já saíram para a próxima pausa longa. */
+let soonStage = 0
 
 const key = (kind: BreakKind): string => `break:${kind}`
 
@@ -59,6 +63,7 @@ function item(kind: BreakKind): QueueItem {
     key: key(kind),
     priority: PRIORITY[kind],
     isBreak: true,
+    noCooldown: kind === 'long' && soonStage > 0,
     build: () => makeNotice(kind, decideLevel(kind), lastTodayMs),
     onResult: (r) => {
       recordResult(kind, r)
@@ -113,10 +118,15 @@ function tick(live: LiveStatus): void {
   // Enquanto o aviso de um tipo espera ou está na tela, esse tipo não acumula.
   for (const k of TIMED) if (rules[k].enabled && !isQueued(key(k))) accum[k] += dt
 
+  warnBeforeLong(live)
+  // Pausa longa chegando em menos de 1 min: as curtas esperam (a longa feita já zera as duas).
+  const longSoon = rules.long.enabled && !isFocusing() && accum.long >= rules.long.everyMin * 60_000 - 60_000
+
   // No modo foco, só a regra 20-20-20 avisa; o resto espera a pausa do foco.
   const focusing = isFocusing()
   for (const k of ['long', 'continuous', 'micro', 'eyes'] as BreakKind[]) {
     if (!rules[k].enabled || isQueued(key(k)) || (focusing && k !== 'eyes')) continue
+    if (longSoon && (k === 'eyes' || k === 'micro')) continue
     const due = k === 'continuous' ? live.todayMs >= nextContinuousMs : accum[k] >= rules[k].everyMin * 60_000
     if (!due) continue
     if (k === 'continuous') {
@@ -125,6 +135,25 @@ function tick(live: LiveStatus): void {
     }
     enqueue(item(k))
   }
+}
+
+/** "Pausa longa em 30 s" e de novo em 10 s, só quando ela vem em tela cheia. */
+function warnBeforeLong(live: LiveStatus): void {
+  const s = getSettings()
+  const rule = s.breaks.long
+  const leftSec = Math.ceil((rule.everyMin * 60_000 - accum.long) / 1000)
+  if (leftSec > SOON_SEC[0]) soonStage = 0
+  if (!s.warnBeforeLong || !rule.enabled || isFocusing() || isQueued(key('long')) || leftSec <= 0) return
+  const stage = SOON_SEC.filter((sec) => leftSec <= sec).length
+  if (stage <= soonStage || decideLevel('long') !== 'overlay') return
+  const shown = headsUp(live, soonNotice(leftSec), (r) => {
+    if (r === 'snooze') applyResult('long', 'snooze')
+  })
+  if (shown) soonStage = stage
+}
+
+function soonNotice(leftSec: number): Omit<Notice, 'id'> {
+  return { kind: 'long', level: 'toast', durationSec: leftSec, vars: { fase: 'soon', seg: String(leftSec) } }
 }
 
 /** A pausa que vence primeiro e quanto falta (para a tela Hoje). */

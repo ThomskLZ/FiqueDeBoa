@@ -112,6 +112,11 @@ function BreakCard({ row }: { row: (typeof BREAKS)[number] }) {
               />
             </Row>
           )}
+          {row.kind === 'long' && (
+            <Row label={t('breaks.warnLong')} description={t('breaks.warnLongDesc')}>
+              <ui.Toggle checked={s.warnBeforeLong} onChange={(warnBeforeLong) => void update({ warnBeforeLong })} />
+            </Row>
+          )}
           <Row label={t('breaks.how')} hint={t('breaks.howHint')}>
             <ui.Select
               value={rule.style}
@@ -214,6 +219,9 @@ function DayTime() {
           <ui.Slider value={cont.everyMin} min={30} max={180} step={15} format={fmtMin} onChange={(everyMin) => setCont({ everyMin })} />
         </Row>
       )}
+      <Row label={t('day.turn')} hint={t('day.turnHint')} wide>
+        <ui.Slider value={s.dayTurnHour} min={0} max={8} step={1} format={(h) => `${h}h`} onChange={(dayTurnHour) => void update({ dayTurnHour })} />
+      </Row>
       <Row label={t('day.limit')} description={lim.enabled ? t('day.limitOn', { h: hoursFmt(lim.hours) }) : t('breaks.off')} hint={t('day.limitHint')}>
         <ui.Toggle checked={lim.enabled} onChange={(enabled) => setLim({ enabled })} />
       </Row>

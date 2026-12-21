@@ -7,14 +7,15 @@ import { onLive } from './tracker'
 import { getSettings } from './settings'
 import { cancel, enqueue, isQueued, levelFor } from './director'
 import { usageSince } from './db'
-import { dateKey, fmtDur, startOfDay } from './format'
+import { fmtDur } from './format'
+import { usageDayStart } from './day'
 import type { LiveStatus, NoticeResult } from '../shared/types'
 
 const DAY_KEY = 'limit:day'
 const GAME_WARN_KEY = 'limit:game-warn'
 const GAME_NAG_KEY = 'limit:game-nag'
 
-let day = ''
+let day = 0
 let nextDayLimitAt = 0
 let leftAloneDay = false
 let gameMs = 0
@@ -24,21 +25,21 @@ let leftAloneGame = false
 let lastTick = 0
 
 function newDay(now: number): void {
-  day = dateKey(now)
+  day = usageDayStart(now)
   nextDayLimitAt = 0
   leftAloneDay = false
   gameWarnedAt = 0
   nextNagAt = 0
   leftAloneGame = false
   // Ao abrir o app no meio do dia, retoma o tempo de jogo que já foi salvo.
-  gameMs = usageSince(startOfDay(now), now).byCat.get('jogo') ?? 0
+  gameMs = usageSince(day, now).byCat.get('jogo') ?? 0
 }
 
 function tick(live: LiveStatus): void {
   const now = live.now
   const dt = lastTick ? Math.min(Math.max(now - lastTick, 0), 5000) : 0
   lastTick = now
-  if (dateKey(now) !== day) newDay(now)
+  if (usageDayStart(now) !== day) newDay(now)
   if (live.trackingPaused || live.afk) return
   const s = getSettings()
 

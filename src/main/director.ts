@@ -59,6 +59,8 @@ export interface QueueItem {
   isBreak?: boolean
   /** Aparece mesmo com jogo/vídeo em tela cheia (aviso do modo game). */
   throughBusy?: boolean
+  /** Não espera o intervalo entre avisos (a pausa longa já foi anunciada). */
+  noCooldown?: boolean
   onResult?: (r: NoticeResult) => void
 }
 
@@ -111,15 +113,24 @@ export function pump(live: LiveStatus | null = getLive(), now = Date.now()): voi
   }
   if (!queue.length || isShowing()) return
   const s = getSettings()
-  if (s.mutedUntil > now || now - lastShownAt < COOLDOWN_MS) return
+  if (s.mutedUntil > now) return
+  const cooling = now - lastShownAt < COOLDOWN_MS
 
   const holdBreaks = s.calendar.busyHolds && busyNow(now)
   const next = queue
-    .filter((q) => present(live, q) && !(q.isBreak && holdBreaks))
+    .filter((q) => (!cooling || q.noCooldown) && present(live, q) && !(q.isBreak && holdBreaks))
     .sort((a, b) => b.priority - a.priority)[0]
   if (!next) return
   queue.splice(queue.indexOf(next), 1)
   show(next, now)
+}
+
+/** Aviso rápido antes da pausa: só aparece se der para mostrar agora, e não mexe na fila. */
+export function headsUp(live: LiveStatus, notice: Omit<Notice, 'id'>, onResult: (r: NoticeResult) => void): boolean {
+  const s = getSettings()
+  if (isShowing() || s.mutedUntil > live.now || !present(live) || (s.calendar.busyHolds && busyNow(live.now))) return false
+  showNotice({ ...notice, id: `soon-${live.now}` }, onResult)
+  return true
 }
 
 /** Mostra já, furando a fila (ex.: "fazer uma pausa agora" na bandeja). */

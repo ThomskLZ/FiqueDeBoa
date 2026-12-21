@@ -52,6 +52,10 @@ export interface Settings {
   bedtime: BedtimeSettings
   focus: FocusSettings
   dayLimit: DayLimitSettings
+  /** Hora em que o dia de uso vira (0–8). O que passa da meia-noite ainda conta no dia anterior. */
+  dayTurnHour: number
+  /** Toque discreto 30 s e 10 s antes da pausa longa. */
+  warnBeforeLong: boolean
   game: GameSettings
   quotas: QuotaRule[]
   calendar: CalendarSettings
@@ -192,6 +196,8 @@ export const DEFAULT_SETTINGS: Settings = {
   bedtime: { enabled: false, time: '23:30', days: [0, 1, 2, 3, 4, 5, 6], warnMin: 30, repeatMin: 20 },
   focus: { focusMin: 25, breakMin: 5, nudge: true, nudgeAfterSec: 30 },
   dayLimit: { enabled: true, hours: 6, repeatMin: 30 },
+  dayTurnHour: 5,
+  warnBeforeLong: true,
   game: { enabled: true, limitHours: 2, graceMin: 30, nagEveryMin: 10 },
   quotas: [],
   calendar: { enabled: false, clientId: '', clientSecret: '', leadMin: 10, busyHolds: true }

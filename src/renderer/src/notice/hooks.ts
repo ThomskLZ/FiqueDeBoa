@@ -13,7 +13,8 @@ export function useCloseRequest(cb: () => void): void {
 export function useNotice(): Notice | null {
   const [notice, setNotice] = useState<Notice | null>(null)
   // Espera as configurações (tema, idioma, som) antes de mostrar qualquer coisa.
-  const ready = useStore((s) => s.ready)
+  // Com um tema da pasta, espera ele carregar também: senão frase, som e visual sairiam do tema reserva.
+  const ready = useStore((s) => s.ready && (s.extReady || !s.settings.themeId.startsWith('ext:')))
   useEffect(() => {
     if (ready) void api.getNotice().then(setNotice)
   }, [ready])

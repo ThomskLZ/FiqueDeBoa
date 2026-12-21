@@ -41,7 +41,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       void api
         .listThemes()
         .then((list) => loadExternal(list, findBuiltin, useTheme))
-        .then((loaded) => alive && useStore.setState({ extThemes: loaded }))
+        .then((loaded) => alive && useStore.setState({ extThemes: loaded, extReady: true }))
+        .catch(() => alive && useStore.setState({ extReady: true }))
     }
     load()
     const off = api.onThemesChanged(load)

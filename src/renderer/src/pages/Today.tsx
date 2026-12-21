@@ -230,8 +230,11 @@ export function TodayPage() {
   const pct = today.goalMs ? today.totalActiveMs / today.goalMs : 0
   const firstActive = today.timeline.find((s) => s.category !== 'afk')?.start
   const maxApp = today.apps[0]?.ms || 1
-  const from = firstActive && firstActive < today.dayStart + 6 * 3_600_000 ? today.dayStart : today.dayStart + 6 * 3_600_000
-  const to = today.dayStart + 24 * 3_600_000
+  // Régua das 6h à meia-noite; estica se você começou antes ou se a noite passou da meia-noite.
+  const six = Math.max(today.dayStart, new Date(today.dayStart).setHours(6, 0, 0, 0))
+  const midnight = new Date(today.dayStart).setHours(24, 0, 0, 0)
+  const from = firstActive && firstActive < six ? today.dayStart : six
+  const to = Date.now() > midnight ? today.dayStart + 24 * 3_600_000 : midnight
   const n = today.apps.length
   const shown = allApps ? today.apps.slice(0, 30) : today.apps.slice(0, 6)
 

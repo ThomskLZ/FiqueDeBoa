@@ -4,6 +4,7 @@ import { getSettings } from './settings'
 import { enqueue, levelFor } from './director'
 import { getEvents } from './calendar'
 import { usageSince } from './db'
+import { usageDayStart } from './day'
 import { atTime, clock, dateKey, fmtDur, startOfDay } from './format'
 import type { Notice, NoticeLevel, RoutineBlock } from '../shared/types'
 
@@ -118,7 +119,7 @@ function checkQuotas(now: number): void {
   lastQuotaCheck = now
   const rules = getSettings().quotas.filter((q) => q.enabled && q.limitMin > 0)
   if (!rules.length) return
-  const today = startOfDay(now)
+  const today = usageDayStart(now)
   const usage = usageSince(today, now)
   for (const q of rules) {
     const used = (q.target === 'app' ? usage.byExe.get(q.key) : usage.byCat.get(q.key)) ?? 0

@@ -24,6 +24,10 @@ export interface NoticeContent {
   countGesture?: MascotState
   /** Só um botão ("Valeu"): lembretes que não pedem decisão. */
   okOnly?: boolean
+  /** Some sozinho depois disso (segundos), em vez do tempo normal. */
+  ttlSec?: number
+  /** Título que conta os segundos que faltam. */
+  liveTitle?: (left: number) => string
   /** Botão extra, ex.: "me deixa em paz hoje". */
   extra?: { label: string; result: 'leave-me' | 'snooze' }
 }
@@ -115,6 +119,20 @@ function build(kind: PreviewKind, durationSec: number, vars: Record<string, stri
         extra: { label: t('notice.leaveMeShort'), result: 'leave-me' }
       }
     case 'long':
+      if (vars.fase === 'soon')
+        return {
+          level: 'toast',
+          icon: 'pausa',
+          scene: 'hourglass',
+          title: t('notice.longSoon', { seg: durationSec }),
+          liveTitle: (seg) => t('notice.longSoon', { seg }),
+          body: t('notice.longSoonBody'),
+          gesture: 'point',
+          okOnly: true,
+          // O de 30 s some logo; o de 10 s fica até a pausa começar.
+          ttlSec: durationSec > 10 ? 9 : durationSec + 2,
+          extra: { label: t('action.snooze'), result: 'snooze' }
+        }
       return {
         level: 'overlay',
         icon: 'alongar',

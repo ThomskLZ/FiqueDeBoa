@@ -21,8 +21,17 @@ interface Active {
 let active: Active | null = null
 const byWebContents = new Map<number, Notice>()
 
+/** Tem aviso na tela? O "pausa em 30 s" não conta: ele dá lugar ao próximo. */
 export function isShowing(): boolean {
-  return active !== null
+  return active !== null && active.notice.vars.fase !== 'soon'
+}
+
+/** O app está fechando (ou reiniciando para atualizar): some com tudo sem registrar resposta. */
+export function abortNotices(): void {
+  const a = active
+  active = null
+  byWebContents.clear()
+  for (const w of a?.windows ?? []) if (!w.isDestroyed()) w.destroy()
 }
 
 function settle(result: NoticeResult): void {
@@ -33,8 +42,9 @@ function settle(result: NoticeResult): void {
   // Pede a animação de saída a todas as janelas (em vários monitores, as outras também saem
   // bonitas) e só destrói depois que ela termina.
   for (const w of a.windows) {
-    byWebContents.delete(w.webContents.id)
+    // Janela já destruída (app fechando, por exemplo): nem o webContents pode ser lido.
     if (w.isDestroyed()) continue
+    byWebContents.delete(w.webContents.id)
     w.setIgnoreMouseEvents(true)
     w.webContents.send('notice:close')
   }
