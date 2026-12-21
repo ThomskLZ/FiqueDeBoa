@@ -135,21 +135,54 @@ function Outside() {
   )
 }
 
+const PAD =
+  'M70 61 C77 59 80 64 87 64 H113 C120 64 123 59 130 61 C148 59 157 68 162 84 C169 104 174 122 171 136 C168 149 154 150 147 139 C141 130 137 121 126 120 H74 C63 121 59 130 53 139 C46 150 32 149 29 136 C26 122 31 104 38 84 C43 68 52 59 70 61 Z'
+
 function GameOver() {
   return (
     <>
+      <defs>
+        <clipPath id="sc-pad-clip">
+          <path d={PAD} />
+        </clipPath>
+      </defs>
       <g className="sc-hearts">
         {[0, 1, 2].map((i) => (
-          <path key={i} d={`M${66 + i * 26} 30 c0 -6 -9 -8 -9 0 c0 6 9 11 9 13 c0 -2 9 -7 9 -13 c0 -8 -9 -6 -9 0 z`} className={`sc-heart h${i} sc-fill-bad`} />
+          <path key={i} transform={`translate(${62 + i * 28} 14)`} d="M10 18 C4 13 0 10 0 5.5 C0 2 2.6 0 5.2 0 C7.4 0 9.2 1.2 10 3 C10.8 1.2 12.6 0 14.8 0 C17.4 0 20 2 20 5.5 C20 10 16 13 10 18 Z" className={`sc-heart h${i} sc-fill-bad`} />
         ))}
       </g>
       <g className="sc-pad">
-        <path d="M52 78 C40 78 30 116 44 126 C56 134 66 112 76 108 H124 C134 112 144 134 156 126 C170 116 160 78 148 78 Z" className="sc-fill-game" />
-        <path d="M66 92 v16 M58 100 h16" className="sc-limb sc-light" />
-        <circle cx="136" cy="94" r="5" className="sc-btn bA" />
-        <circle cx="146" cy="104" r="5" className="sc-btn bB" />
+        {/* gatilhos, atrás do corpo */}
+        <path d="M46 68 C47 54 54 49 64 49 C74 49 79 54 79 66 Z" className="sc-pad-trigger" />
+        <path d="M154 68 C153 54 146 49 136 49 C126 49 121 54 121 66 Z" className="sc-pad-trigger" />
+        <path d={PAD} className="sc-pad-shell" />
+        <g clipPath="url(#sc-pad-clip)">
+          {/* punhos de outra cor e sombra embaixo */}
+          <path d="M20 160 V96 C38 94 52 104 58 118 C61 126 58 140 60 160 Z" className="sc-fill-game" />
+          <path d="M180 160 V96 C162 94 148 104 142 118 C139 126 142 140 140 160 Z" className="sc-fill-game" />
+          <path d="M44 74 C50 65 60 64 74 66" className="sc-pad-shine" />
+        </g>
+        <path d={PAD} className="sc-pad-line" />
+        <rect x="87" y="70" width="26" height="15" rx="4" className="sc-fill-game" />
+        {/* direcional */}
+        <path d="M56 76 h8 v6 h6 v8 h-6 v6 h-8 v-6 h-6 v-8 h6 Z" className="sc-pad-dark" />
+        {/* botões */}
+        <circle cx="140" cy="77" r="4.6" className="sc-btn sc-fill-good" />
+        <circle cx="149" cy="86" r="4.6" className="sc-btn bB sc-fill-bad" />
+        <circle cx="140" cy="95" r="4.6" className="sc-btn bA sc-fill-water" />
+        <circle cx="131" cy="86" r="4.6" className="sc-btn sc-fill-warm" />
+        {/* analógicos */}
+        {[80, 120].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy="106" r="11" className="sc-pad-dark" />
+            <g className={`sc-stick s${x}`}>
+              <circle cx={x} cy="105" r="7.5" className="sc-pad-cap" />
+              <circle cx={x} cy="105" r="4" className="sc-pad-dip" />
+            </g>
+          </g>
+        ))}
       </g>
-      <text x="100" y="156" textAnchor="middle" className="sc-gameover">
+      <text x="100" y="152" textAnchor="middle" className="sc-gameover">
         GAME OVER
       </text>
     </>

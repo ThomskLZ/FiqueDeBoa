@@ -8,6 +8,7 @@ import {
   type FocusState,
   type LiveStatus,
   type RoutineBlock,
+  type Notice,
   type Settings,
   type TimelineSegment,
   type TodayData
@@ -99,8 +100,15 @@ export function mockEvents(now = Date.now()): CalendarEvent[] {
   ]
 }
 
+/** Os prints do README (scripts/prints.cjs) escolhem tema, aviso e idioma por aqui. */
+interface Demo {
+  settings?: Partial<Settings>
+  notice?: Notice
+}
+const demo = (): Demo => (window as unknown as { __fdbDemo?: Demo }).__fdbDemo ?? {}
+
 export function createMockApi(): FdbApi {
-  let settings: Settings = { ...DEFAULT_SETTINGS, routines: MOCK_ROUTINES, bedtime: { ...DEFAULT_SETTINGS.bedtime, enabled: true } }
+  let settings: Settings = { ...DEFAULT_SETTINGS, routines: MOCK_ROUTINES, bedtime: { ...DEFAULT_SETTINGS.bedtime, enabled: true }, ...demo().settings }
   const settingsCbs = new Set<(s: Settings) => void>()
   let focus: FocusState = { phase: 'idle', startedAt: 0, endsAt: 0, cycle: 0 }
   const focusCbs = new Set<(f: FocusState) => void>()
@@ -136,7 +144,7 @@ export function createMockApi(): FdbApi {
       /^https:\/\/calendar\.google\.com\/calendar\/ical\/.+\.ics$/.test(url.trim()) ? { connected: true, mode: 'ical', lastSync: Date.now() } : { connected: false, error: 'bad-ical' },
     onCalendar: () => () => {},
     systemLocale: navigator.language,
-    getNotice: async () => null,
+    getNotice: async () => demo().notice ?? null,
     noticeResult: () => {},
     onNoticeClose: () => () => {},
     getUpdate: async () => ({ status: 'available', current: '0.5.0', version: '0.6.0', checkedAt: Date.now() }),

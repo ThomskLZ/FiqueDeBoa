@@ -146,9 +146,11 @@ function OverlayFrame({ icon = 'pausa', scene, kicker, title, body, countdownSec
             {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
           </div>
         ) : (
-          <div className="ae-orb big">
-            <ui.Icon name={icon} size={64} />
-          </div>
+          !scene && (
+            <div className="ae-orb big">
+              <ui.Icon name={icon} size={64} />
+            </div>
+          )
         )}
         <div className="ae-glass ae-overlay-card">
           <div className="ae-overlay-title">{title}</div>

@@ -122,10 +122,21 @@
 @keyframes sc-heart-0 { 0%, 60% { opacity: 1; } 65%, 100% { opacity: 0.15; } }
 .sc-pad { transform-origin: center; animation: sc-shake 4s ease-in-out infinite; }
 @keyframes sc-shake { 0%, 60%, 100% { transform: rotate(0); } 64% { transform: rotate(-6deg); } 68% { transform: rotate(5deg); } 72% { transform: rotate(-3deg); } 76% { transform: rotate(0); } }
-.sc-btn { fill: var(--sc-white); }
-.sc-btn.bA { animation: sc-press 0.6s steps(1) infinite; }
-.sc-btn.bB { animation: sc-press 0.6s steps(1) 0.3s infinite; }
-@keyframes sc-press { 50% { fill: var(--sc-warm); } }
+.sc-pad { --pad-shell: #f6f2ec; --pad-dark: #2b2a33; }
+.sc-pad-shell { fill: var(--pad-shell); }
+.sc-pad-line { fill: none; stroke: var(--pad-dark); stroke-width: 3.5; stroke-linejoin: round; }
+.sc-pad-trigger { fill: color-mix(in srgb, var(--sc-game) 70%, #000); stroke: var(--pad-dark); stroke-width: 3.5; stroke-linejoin: round; }
+.sc-pad-shine { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+.sc-pad-dark { fill: var(--pad-dark); }
+.sc-pad-cap { fill: #55535f; }
+.sc-pad-dip { fill: #3b3a45; }
+.sc-btn, .sc-stick { transform-origin: center; }
+.sc-btn.bA { animation: sc-press 0.6s ease-in-out infinite; }
+.sc-btn.bB { animation: sc-press 0.6s ease-in-out 0.3s infinite; }
+@keyframes sc-press { 50% { transform: scale(0.7); } }
+.sc-stick { animation: sc-stick 1.8s ease-in-out infinite; }
+.sc-stick.s120 { animation-duration: 2.4s; animation-direction: reverse; }
+@keyframes sc-stick { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(3px, -1px); } 50% { transform: translate(-1px, 2px); } 75% { transform: translate(-3px, -1px); } }
 .sc-gameover { font: 900 18px var(--fdb-font-display, system-ui); letter-spacing: 0.12em; fill: var(--sc-bad); animation: sc-blinktext 4s steps(1) infinite; }
 @keyframes sc-blinktext { 0%, 64% { opacity: 0; } 66%, 74%, 82%, 100% { opacity: 1; } 70%, 78% { opacity: 0; } }
 

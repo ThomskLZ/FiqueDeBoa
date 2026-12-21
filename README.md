@@ -1,66 +1,107 @@
+<div align="center">
+
+<img src="build/icon.png" width="96" alt="">
+
 # FiqueDeBoa
 
-Acompanhe quanto tempo você passa no PC (e em cada app), receba avisos de pausa e se organize, com temas que mudam o app inteiro.
+**Quanto tempo você já tá nesse PC?** O FiqueDeBoa conta, avisa a hora de parar e organiza o seu dia.<br>
+Ele avisa, mas nunca trava nada.
 
-**Regra da casa: o FiqueDeBoa avisa e organiza, mas nunca trava.** Nenhum app é bloqueado, nenhuma pausa é obrigatória, e todo aviso tem "Dispensar".
+[![Versão](https://img.shields.io/github/v/release/ThomskLZ/FiqueDeBoa?label=vers%C3%A3o&color=1e9be0)](https://github.com/ThomskLZ/FiqueDeBoa/releases/latest)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-6fd14a)
+[![Licença](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-f28c5e)](LICENSE)
 
-> Em construção. Já funciona: rastreamento por app, pausas (20-20-20, micro, longa), mascote flutuante, rotina, hora de dormir, modo foco, limites por app, Google Agenda e temas (Neo brutalismo, Pixel art, Frutiger Aero).
+### [⬇ Baixar para Windows](https://github.com/ThomskLZ/FiqueDeBoa/releases/latest)
 
-## Baixar
+<img src="docs/prints/aero-hoje.jpg" width="860" alt="Página Hoje no tema Frutiger Aero: sessão contínua, apps do dia, linha do tempo e agenda">
 
-Pegue o instalador `FiqueDeBoa-Setup-x.y.z.exe` na página de [Releases](https://github.com/ThomskLZ/FiqueDeBoa/releases/latest).
-O Windows pode mostrar "O Windows protegeu o computador" (o app ainda não tem assinatura digital):
-clique em **Mais informações** → **Executar assim mesmo**.
+</div>
 
-Depois de instalado, o app se atualiza sozinho quando sai uma versão nova.
+## Avisos com jeito de gente
 
-## Publicar uma versão nova
+Um toque no canto, um mascote que aparece na tela ou a tela cheia, para o que importa. Todo aviso tem "Dispensar".
+
+| Chegou no limite do dia | Hora de dormir |
+|:---:|:---:|
+| <img src="docs/prints/aero-limite.jpg" alt="Tela cheia: 5h 12m de PC hoje, chega, vai viver"> | <img src="docs/prints/papel-dormir.jpg" alt="Tela cheia: já são 23:30, que tal ir fechando tudo?"> |
+| **Pausa longa** | **Modo game** |
+| <img src="docs/prints/aero-pausa.jpg" alt="Tela cheia de pausa longa com contagem"> | <img src="docs/prints/papel-jogo.jpg" alt="Tela cheia: ainda jogando? Já são 2h 40m"> |
+
+Antes da pausa longa, ele ainda dá um toque no canto, faltando 30 s e faltando 10 s:
+
+<p align="center">
+<img src="docs/prints/aero-toast.png" width="400" alt="Aviso no canto: pausa longa em 30 s, tema Frutiger Aero">
+<img src="docs/prints/papel-toast.png" width="400" alt="Aviso no canto: pausa longa em 30 s, tema Papel">
+</p>
+
+## Temas que mudam o app inteiro
+
+| Papel | Papel noite |
+|:---:|:---:|
+| <img src="docs/prints/papel-hoje.jpg" alt="Tema Papel"> | <img src="docs/prints/papel-noite-hoje.jpg" alt="Tema Papel noite"> |
+| **Neo brutalismo** | **Pixel art** |
+| <img src="docs/prints/neo-brutal-hoje.jpg" alt="Tema Neo brutalismo"> | <img src="docs/prints/pixel-hoje.jpg" alt="Tema Pixel art"> |
+
+Mudam também os sons, as frases e as animações. E dá para fazer o seu com arquivos numa pasta: veja [como fazer um tema](docs/COMO-FAZER-TEMA.md).
+
+## O que ele faz
+
+- **Conta o tempo** no PC e em cada app. Se você sai, ele pausa. O dia vira de madrugada, não à meia-noite.
+- **Pausas**: regra 20-20-20 para os olhos, micro-pausas e pausa longa.
+- **Limites**: do dia inteiro, por app e para jogos. São só avisos.
+- **Rotina da semana**, junto com os eventos do Google Agenda.
+- **Modo foco** e **hora de dormir**.
+- **Português e inglês.**
+
+<p align="center"><img src="docs/prints/papel-rotina.jpg" width="760" alt="Rotina da semana no tema Papel"></p>
+
+## Instalar
+
+1. Baixe o `FiqueDeBoa-Setup-x.y.z.exe` na [última versão](https://github.com/ThomskLZ/FiqueDeBoa/releases/latest).
+2. Se o Windows mostrar "O Windows protegeu o computador" (o app ainda não tem assinatura digital), clique em **Mais informações** → **Executar assim mesmo**.
+
+Quando sai uma versão nova, o app avisa e pergunta. Nada é baixado sem você clicar.
+
+## Privacidade
+
+Seu tempo de uso fica só no seu PC, em `%APPDATA%\FiqueDeBoa\`: o histórico em `data.db` e as configurações em `settings.json`. O app só usa a internet para procurar versão nova e, se você conectar, para ler o Google Agenda.
+
+<details>
+<summary><b>Para quem programa</b></summary>
+
+Electron, React, TypeScript e SQLite.
+
+```powershell
+npm install
+npm run dev     # roda em desenvolvimento
+npm run dist    # gera o instalador em dist/
+```
+
+Para publicar uma versão (o GitHub Actions gera o instalador):
 
 ```powershell
 npm version patch
 git push --follow-tags
 ```
 
-O GitHub Actions gera o instalador e publica a release; quem já tem o app instalado recebe a atualização.
-
-## Rodar em desenvolvimento
+Para refazer os prints desta página, com dados de mentira:
 
 ```powershell
-npm install
-npm run dev
+npx electron-vite build
+npx electron scripts/prints.cjs
 ```
-
-## Gerar o instalador (.exe)
-
-```powershell
-npm run dist
-```
-
-O instalador sai em `dist/FiqueDeBoa-Setup-<versão>.exe` e cria atalho no Menu Iniciar e na área de trabalho, com desinstalador.
-
-## Onde ficam os dados
-
-Tudo local, em `%APPDATA%\FiqueDeBoa\`:
-- `data.db`: SQLite com os blocos de uso (app, título, início, fim, ausente).
-- `settings.json`: configurações (dá para editar à mão).
-
-## Estrutura
 
 ```
 src/main/        processo principal: rastreador, banco, bandeja, janelas
 src/preload/     ponte segura entre o Electron e a interface
 src/shared/      tipos compartilhados
-src/renderer/    interface (React)
-  src/primitives/  componentes base que os temas podem trocar
-  src/theme/       contrato e carregamento de temas
-  src/themes/      um tema por pasta (entra no app sozinho)
-  src/pages/       Hoje, Theme Lab, Config
-referencias/     referências visuais (fora do git)
+src/renderer/    interface (React): páginas, componentes base e um tema por pasta
 ```
 
-Para criar um tema, veja [docs/TEMAS.md](docs/TEMAS.md).
+Mais: [temas](docs/TEMAS.md) · [mascotes](docs/MASCOTES.md) · [Google Agenda](docs/GOOGLE.md)
+
+</details>
 
 ## Licença
 
-GPL-3.0-or-later. Veja [LICENSE](LICENSE) e [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-Pacotes de tema e mascote podem ter licença própria (ex.: CC-BY para arte).
+GPL-3.0-or-later: veja [LICENSE](LICENSE) e [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Temas e mascotes podem ter licença própria.

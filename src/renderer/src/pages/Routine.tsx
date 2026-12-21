@@ -1,6 +1,6 @@
 // Rotina: blocos por dia da semana, hora de dormir e modo foco.
 // Tudo aqui só gera avisos. Nada fecha app nem trava o PC.
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useTheme } from '../theme/ThemeProvider'
 import { useStore } from '../core/store'
 import { useNow } from '../core/hooks'
@@ -131,8 +131,15 @@ function WeekGrid({ blocks, events, onPick }: { blocks: RoutineBlock[]; events: 
   const nowMin = d.getHours() * 60 + d.getMinutes()
   const mon = weekStart(now)
   const pct = (m: number): number => ((Math.min(Math.max(m, GRID_FROM), GRID_TO) - GRID_FROM) / (GRID_TO - GRID_FROM)) * 100
+  // Eventos de dia inteiro ganham uma faixa do mesmo tamanho em todos os dias, para as horas ficarem alinhadas.
+  const allDayOf = (i: number): CalendarEvent[] => {
+    const from = new Date(mon).setDate(new Date(mon).getDate() + i)
+    const to = new Date(from).setDate(new Date(from).getDate() + 1)
+    return events.filter((e) => e.allDay && e.start < to && e.end > from)
+  }
+  const allDayRows = Math.max(...WEEK.map((_, i) => allDayOf(i).length))
   return (
-    <div className="fdb-week">
+    <div className="fdb-week" style={{ '--allday': `${allDayRows * 20}px` } as CSSProperties}>
       <div className="fdb-week-hours">
         {[6, 9, 12, 15, 18, 21, 24].map((h) => (
           <span key={h} style={{ top: `${pct(h * 60)}%` }}>
@@ -149,13 +156,13 @@ function WeekGrid({ blocks, events, onPick }: { blocks: RoutineBlock[]; events: 
             <b>
               {t(`day.${day}` as 'day.0')} <small>{new Date(dayStart).getDate()}</small>
             </b>
-            {dayEvents
-              .filter((e) => e.allDay)
-              .map((e) => (
+            <div className="fdb-week-alldays">
+              {allDayOf(i).map((e) => (
                 <span key={e.id} className="fdb-week-allday" title={e.title}>
                   {e.title}
                 </span>
               ))}
+            </div>
             <div className="fdb-week-track">
               {dayEvents
                 .filter((e) => !e.allDay)
